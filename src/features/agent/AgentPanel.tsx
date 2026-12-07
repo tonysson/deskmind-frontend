@@ -1,3 +1,6 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
+import { approvalKeys } from "../approvals/use-approvals";
 import type { AgentStopReason, ToolStep } from "./types";
 import { useAgentStream } from "./use-agent-stream";
 import styles from "./Agent.module.scss";
@@ -8,6 +11,7 @@ const TOOL_LABEL: Record<string, string> = {
   getInvoices: "Factures",
   searchKnowledge: "Recherche dans la documentation",
   computeRefund: "Calcul du remboursement (CGV)",
+  proposeRefund: "Demande de remboursement (à valider)",
 };
 
 // Quand la boucle n'aboutit pas, on dit POURQUOI, et on ne montre aucune réponse partielle.
@@ -58,6 +62,14 @@ export function AgentPanel({ ticketId }: { ticketId: string }) {
   const { data, error, isError, isFetching, start, stop } = useAgentStream(ticketId);
   const view = data;
   const streaming = isFetching;
+  const queryClient = useQueryClient();
+
+  // L'assistant a peut-être créé une demande (proposeRefund) : les listes de demandes en cache sont périmées.
+  // Le cache de TanStack Query est le LIEN entre deux fonctionnalités qui ne se connaissent pas.
+  const proposed = view?.phase === "done" && view.steps.some((s) => s.name === "proposeRefund" && s.status === "ok");
+  useEffect(() => {
+    if (proposed) void queryClient.invalidateQueries({ queryKey: approvalKeys.all });
+  }, [proposed, queryClient]);
 
   return (
     <section className={styles.panel}>

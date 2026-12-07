@@ -45,3 +45,12 @@
   width: 100%;
   margin: 0 auto;
 }
+
+.count {
+  margin-left: 6px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  color: $color-primary;
+  background: $color-surface;
+}

@@ -1,0 +1,113 @@
+@use "../../styles/variables" as *;
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-md;
+}
+
+.filters {
+  display: flex;
+  gap: $space-sm;
+}
+
+.selected {
+  border-color: $color-primary;
+  color: $color-primary;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: $space-md;
+}
+
+.ticketSection {
+  margin-top: $space-lg;
+
+  h2 {
+    font-size: 1rem;
+  }
+}
+
+.card {
+  padding: $space-md;
+  border: 1px solid $color-border;
+  border-left-width: 4px;
+  border-radius: $radius;
+  background: $color-surface;
+
+  p {
+    margin: 4px 0;
+  }
+}
+
+// La couleur de la bordure dit le statut d'un coup d'œil.
+.pending {
+  border-left-color: #f59e0b;
+}
+
+.approved {
+  border-left-color: #16a34a;
+}
+
+.rejected {
+  border-left-color: $color-danger;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.amount {
+  font-size: 1.25rem;
+}
+
+.badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: $color-background;
+  border: 1px solid $color-border;
+}
+
+.muted {
+  color: $color-muted;
+  font-size: 0.9rem;
+}
+
+.decision {
+  font-style: italic;
+}
+
+.actions {
+  margin-top: $space-sm;
+
+  textarea {
+    width: 100%;
+    font: inherit;
+    padding: $space-sm;
+    border: 1px solid $color-border;
+    border-radius: $radius;
+  }
+}
+
+.buttons {
+  display: flex;
+  gap: $space-sm;
+  margin-top: $space-sm;
+}
+
+.approve {
+  color: $color-surface;
+  background: $color-primary;
+  border-color: $color-primary;
+}
+
+.error {
+  color: $color-danger;
+}
