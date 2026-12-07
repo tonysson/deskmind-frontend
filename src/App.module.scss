@@ -1,0 +1,47 @@
+@use "./styles/variables" as *;
+
+.layout { display: grid; grid-template-columns: 320px 1fr; grid-template-rows: auto 1fr; min-height: 100vh; }
+.topbar { 
+    grid-column: 1 / -1; 
+    display: flex;
+    align-items: center;
+    gap: $space-lg;
+    padding: $space-md $space-lg;
+    font-weight: 700; 
+    color: $color-surface; 
+    background: $color-primary; 
+}
+.sidebar { padding: $space-lg; border-right: 1px solid $color-border; }
+.content { padding: $space-lg; max-width: 800px; }
+.placeholder { color: $color-muted; }
+.tabs {
+  display: flex;
+  gap: $space-sm;
+
+  button {
+    color: $color-surface;
+    background: transparent;
+    border-color: transparent;
+  }
+
+  .active {
+    border-color: $color-surface;
+  }
+}
+
+// Une vue occupe toute la grille sous la barre du haut ; ses enfants gardent les colonnes (sidebar | contenu).
+.view {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.full {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 0 auto;
+}

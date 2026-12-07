@@ -1,0 +1,13 @@
+@use "../../styles/variables" as *;
+
+.panel { margin-top: $space-lg; padding: $space-md; border: 1px solid $color-border; border-radius: $radius; background: $color-surface; }
+.header {
+  display: flex; align-items: center; justify-content: space-between;
+  h2 { margin: 0; font-size: 1rem; }
+}
+.status { color: $color-muted; font-style: italic; }
+.text { white-space: pre-wrap; line-height: 1.5; }
+.cursor { animation: blink 1s steps(1) infinite; color: $color-primary; }
+@keyframes blink { 50% { opacity: 0; } }
+.meta { font-size: 0.8rem; color: $color-muted; }
+.error { color: $color-danger; }

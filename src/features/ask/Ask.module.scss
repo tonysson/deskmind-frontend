@@ -1,0 +1,114 @@
+@use "../../styles/variables" as *;
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: $space-sm;
+  margin-bottom: $space-lg;
+
+  textarea {
+    font: inherit;
+    padding: $space-sm;
+    border: 1px solid $color-border;
+    border-radius: $radius;
+    resize: vertical;
+  }
+}
+
+.formRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-md;
+  font-size: 0.9rem;
+  color: $color-muted;
+}
+
+.empty {
+  color: $color-muted;
+  font-style: italic;
+}
+
+.card {
+  margin-bottom: $space-md;
+  padding: $space-md;
+  border: 1px solid $color-border;
+  border-radius: $radius;
+  background: $color-surface;
+}
+
+.question {
+  margin-top: 0;
+  font-weight: 600;
+}
+
+.badge {
+  margin-left: $space-sm;
+  padding: 2px 6px;
+  font-size: 0.75rem;
+  font-weight: 400;
+  border-radius: $radius;
+  color: $color-primary;
+  border: 1px solid $color-primary;
+}
+
+.statusRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.status {
+  color: $color-muted;
+  font-style: italic;
+}
+
+.answer {
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+
+.cite {
+  margin-left: 2px;
+  font-size: 0.75rem;
+  vertical-align: super;
+  color: $color-primary;
+  text-decoration: none;
+}
+
+.cursor {
+  animation: blink 1s steps(1) infinite;
+  color: $color-primary;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.noAnswer {
+  padding: $space-sm $space-md;
+  border-left: 3px solid $color-muted;
+  color: $color-muted;
+  background: $color-background;
+}
+
+.sources {
+  margin: $space-md 0 0;
+  padding-left: $space-lg;
+  font-size: 0.85rem;
+
+  li {
+    margin-bottom: 4px;
+  }
+}
+
+.section {
+  display: block;
+  color: $color-muted;
+}
+
+.error {
+  color: $color-danger;
+}

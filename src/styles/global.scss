@@ -1,0 +1,20 @@
+@use "variables" as *;
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: $color-text;
+  background: $color-background;
+}
+
+button {
+  font: inherit;
+  padding: 6px 12px;
+  border: 1px solid $color-border;
+  border-radius: $radius;
+  background: $color-surface;
+  cursor: pointer;
+  &:disabled { opacity: 0.5; cursor: default; }
+}

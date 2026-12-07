@@ -1,0 +1,100 @@
+@use "../../styles/variables" as *;
+
+.panel {
+  margin-top: $space-lg;
+  padding: $space-md;
+  border: 1px solid $color-border;
+  border-radius: $radius;
+  background: $color-surface;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  h2 {
+    margin: 0;
+    font-size: 1rem;
+  }
+}
+
+.status {
+  color: $color-muted;
+  font-style: italic;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: $space-sm;
+  margin: $space-md 0;
+}
+
+.step {
+  border: 1px solid $color-border;
+  border-left-width: 4px;
+  border-radius: $radius;
+  padding: $space-sm $space-md;
+  background: $color-background;
+
+  summary {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+    cursor: pointer;
+  }
+
+  pre {
+    max-height: 240px;
+    overflow: auto;
+    font-size: 0.75rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+}
+
+.running {
+  border-left-color: $color-muted;
+}
+
+.ok {
+  border-left-color: $color-primary;
+}
+
+.error {
+  color: $color-danger;
+  border-left-color: $color-danger;
+}
+
+.stepName {
+  font-weight: 600;
+}
+
+.meta {
+  margin-left: auto;
+  font-size: 0.8rem;
+  color: $color-muted;
+}
+
+.label {
+  margin: $space-sm 0 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: $color-muted;
+  text-transform: uppercase;
+}
+
+.answer {
+  padding: $space-md;
+  border-radius: $radius;
+  background: #eef2ff;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.handoff {
+  padding: $space-md;
+  border-radius: $radius;
+  background: #fef3c7;
+}
