@@ -1,4 +1,7 @@
-import { splitCitations } from "./citations";
+import { ErrorPanel } from "../../components/ErrorPanel";
+import { Markdown } from "../../components/Markdown";
+import { linkCitations, shortSection } from "./citations";
+import { SourcePeek } from "./SourcePeek";
 import type { AskRequest } from "./types";
 import { useAskAnswer } from "./use-ask-stream";
 import styles from "./Ask.module.scss";
@@ -12,7 +15,7 @@ const PHASE_LABEL = {
 } as const;
 
 export function AskAnswer({ request }: { request: AskRequest }) {
-  const { data, error, isError, isFetching, stop } = useAskAnswer(request);
+  const { data, error, isError, isFetching, stop, refetch } = useAskAnswer(request);
   const view = data;
   const streaming = isFetching;
 
@@ -31,7 +34,8 @@ export function AskAnswer({ request }: { request: AskRequest }) {
       )}
 
       {isError ? (
-        <p className={styles.error}>{error.message}</p>
+        // Réessayer = reposer la MÊME question (même requête, même clé de cache).
+        <ErrorPanel error={error} onRetry={() => refetch()} />
       ) : view?.answered === false ? (
         // « Je ne sais pas » : un état à part entière, pas une erreur.
         <div className={styles.noAnswer}>
@@ -39,31 +43,29 @@ export function AskAnswer({ request }: { request: AskRequest }) {
         </div>
       ) : (
         view?.text && (
-          <p className={styles.answer}>
-            {splitCitations(view.text, view.citations).map((segment, i) =>
-              segment.kind === "text" ? (
-                segment.value
-              ) : (
-                <a key={i} href={`#${request.id}-source-${segment.n}`} className={styles.cite} title={segment.citation.title}>
-                  [{segment.n}]
-                </a>
-              ),
-            )}
-            {streaming && <span className={styles.cursor}>▍</span>}
-          </p>
+          <div className={styles.answer}>
+            <Markdown
+              text={linkCitations(view.text, view.citations)}
+              renderCitation={(n) => {
+                const citation = view.citations[n - 1];
+                return citation ? <SourcePeek n={n} citation={citation} /> : null;
+              }}
+            />
+          </div>
         )
       )}
 
       {!streaming && !isError && view && view.phase !== "done" && view.text && <p className={styles.status}>Arrêté avant la fin.</p>}
 
       {view?.phase === "done" && view.citations.length > 0 && (
+        <p className={styles.sourcesLabel}>Sources</p>
+      )}
+      {view?.phase === "done" && view.citations.length > 0 && (
         <ol className={styles.sources}>
-          {view.citations.map((c, i) => (
-            <li key={c.chunkId} id={`${request.id}-source-${i + 1}`}>
-                <strong>{c.title}</strong>
-              {c.section.split(" > ").at(-1) !== c.title && (
-                <span className={styles.section}>{c.section.split(" > ").at(-1)}</span>
-              )}
+          {view.citations.map((c) => (
+            <li key={c.chunkId}>
+              <strong>{c.title}</strong>
+              {shortSection(c) && <span className={styles.section}>{shortSection(c)}</span>}
             </li>
           ))}
         </ol>
@@ -71,3 +73,4 @@ export function AskAnswer({ request }: { request: AskRequest }) {
     </article>
   );
 }
+

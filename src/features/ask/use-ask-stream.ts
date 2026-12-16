@@ -1,5 +1,6 @@
-import { experimental_streamedQuery as streamedQuery, useQuery, useQueryClient } from "@tanstack/react-query";
+import { experimental_streamedQuery as streamedQuery, useQuery } from "@tanstack/react-query";
 import { apiFetch } from "../../lib/api";
+import { detachedStream, stopStream } from "../../lib/detached-stream";
 import { readSseEvents } from "../../lib/sse";
 import { askReducer, initialAnswer } from "./ask-reducer";
 import type { AskRequest, AskStreamEvent } from "./types";
@@ -20,13 +21,13 @@ async function* streamAnswer(request: AskRequest, signal: AbortSignal): AsyncGen
 
 // Une question posée = une requête, lancée dès que sa réponse s'affiche.
 export function useAskAnswer(request: AskRequest) {
-  const queryClient = useQueryClient();
   const queryKey = ["ask", request.id] as const; // un id par question : deux fois la même question = deux réponses
 
   const query = useQuery({
     queryKey,
     queryFn: streamedQuery({
-      streamFn: ({ signal }) => streamAnswer(request, signal),
+      // On ne lit PAS le signal de Query : quitter la page ne coupe pas la réponse (voir detached-stream.ts).
+      streamFn: () => detachedStream(queryKey, (signal) => streamAnswer(request, signal)),
       reducer: askReducer,
       initialValue: initialAnswer,
     }),
@@ -37,7 +38,6 @@ export function useAskAnswer(request: AskRequest) {
 
   return {
     ...query,
-    // Annule le fetch → le backend reçoit "close" → il coupe l'appel au LLM.
-    stop: () => queryClient.cancelQueries({ queryKey }),
+    stop: () => stopStream(queryKey),
   };
 }

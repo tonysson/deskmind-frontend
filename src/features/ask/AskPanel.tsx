@@ -1,49 +1,95 @@
-import { useState, type FormEvent } from "react";
+import { useForm, useStore } from "@tanstack/react-form";
+import { FieldError } from "../../components/FieldError";
 import { AskAnswer } from "./AskAnswer";
-import type { AskRequest, AskScope } from "./types";
+import { askFormSchema, QUESTION_MAX, type AskFormInput } from "./ask-schema";
+import { useAskSession } from "./ask-session";
 import styles from "./Ask.module.scss";
 
-// Mêmes limites que le backend (zod) : on évite un aller-retour pour un 400 prévisible.
-const MIN = 3;
-const MAX = 1000;
+const defaultValues: AskFormInput = { question: "", publicOnly: false };
 
 export function AskPanel() {
-  const [question, setQuestion] = useState("");
-  const [scope, setScope] = useState<AskScope>("all");
-  const [history, setHistory] = useState<AskRequest[]>([]); // état d'INTERFACE : les questions posées
-  const trimmed = question.trim();
-  const valid = trimmed.length >= MIN && trimmed.length <= MAX;
+  // L'historique vient du shell (il survit au changement de page) ; le brouillon du formulaire reste local.
+  const { history, ask } = useAskSession();
 
-  function submit(event: FormEvent) {
-    event.preventDefault();
-    if (!valid) return;
-    const request: AskRequest = { id: crypto.randomUUID(), question: trimmed, scope };
-    setHistory((list) => [...list, request]); // AskAnswer s'affiche et lance l'appel
-    setQuestion("");
-  }
+  const form = useForm({
+    defaultValues,
+    // Le schéma zod est passé TEL QUEL (Standard Schema) : pas d'adaptateur.
+    // onChange : revalide à chaque frappe, pour que l'erreur DISPARAISSE dès que c'est corrigé.
+    validators: { onChange: askFormSchema },
+    onSubmit: ({ value, formApi }) => {
+      // TanStack Form valide, mais nous donne la valeur BRUTE (non nettoyée).
+      // On repasse par zod pour obtenir la sortie : question sans espaces autour.
+      const { question, publicOnly } = askFormSchema.parse(value);
+      ask({ id: crypto.randomUUID(), question, scope: publicOnly ? "public" : "all" });
+      formApi.reset();
+    },
+  });
+
+  // useStore : le composant se réaffiche quand CETTE valeur change (lire form.state ne s'abonne à rien).
+  const submitted = useStore(form.store, (state) => state.submissionAttempts > 0);
 
   return (
     <section>
-      <form className={styles.form} onSubmit={submit}>
-        <textarea
-          value={question}
-          onChange={(e) => setQuestion(e.target.value)}
-          onKeyDown={(e) => {
-            // Entrée envoie, Maj+Entrée va à la ligne (comme dans une messagerie).
-            if (e.key === "Enter" && !e.shiftKey) submit(e);
+      <h1 className={styles.title}>Poser une question</h1>
+      <p className={styles.lead}>Réponses tirées de la documentation, avec leurs sources.</p>
+      <form
+        className={styles.form}
+        noValidate // nos messages, pas les bulles du navigateur
+        onSubmit={(e) => {
+          e.preventDefault();
+          void form.handleSubmit();
+        }}
+      >
+        <form.Field name="question">
+          {(field) => {
+            // On ne crie pas pendant la frappe : l'erreur s'affiche après la sortie du champ ou un envoi.
+            const show = field.state.meta.isBlurred || submitted;
+            const invalid = show && !field.state.meta.isValid;
+            return (
+              <>
+                <label htmlFor={field.name} className="visually-hidden">
+                  Ta question
+                </label>
+                <textarea
+                  id={field.name}
+                  name={field.name}
+                  value={field.state.value}
+                  onChange={(e) => field.handleChange(e.target.value)}
+                  onBlur={field.handleBlur}
+                  onKeyDown={(e) => {
+                    // Entrée envoie, Maj+Entrée va à la ligne (comme dans une messagerie).
+                    if (e.key === "Enter" && !e.shiftKey) {
+                      e.preventDefault();
+                      void form.handleSubmit();
+                    }
+                  }}
+                  aria-invalid={invalid}
+                  aria-describedby={`${field.name}-error ${field.name}-count`}
+                  placeholder="Pose une question sur la documentation… (Entrée pour envoyer)"
+                  rows={3}
+                />
+                <div className={styles.fieldInfo}>
+                  <FieldError id={`${field.name}-error`} errors={field.state.meta.errors} show={show} />
+                  <span id={`${field.name}-count`} className={styles.counter}>
+                    {field.state.value.length} / {QUESTION_MAX}
+                  </span>
+                </div>
+              </>
+            );
           }}
-          placeholder="Pose une question sur la documentation… (Entrée pour envoyer)"
-          maxLength={MAX}
-          rows={3}
-        />
+        </form.Field>
+
         <div className={styles.formRow}>
-          <label>
-            <input type="checkbox" checked={scope === "public"} onChange={(e) => setScope(e.target.checked ? "public" : "all")} />
-            Réponse à transmettre au client (sources publiques uniquement)
-          </label>
-          <button type="submit" disabled={!valid}>
-            Demander
-          </button>
+          <form.Field name="publicOnly">
+            {(field) => (
+              <label>
+                <input type="checkbox" checked={field.state.value} onChange={(e) => field.handleChange(e.target.checked)} />
+                Réponse à transmettre au client (sources publiques uniquement)
+              </label>
+            )}
+          </form.Field>
+          {/* Le bouton reste ACTIF : un bouton grisé n'explique pas pourquoi. Cliquer montre l'erreur. */}
+          <button type="submit">Demander</button>
         </div>
       </form>
 

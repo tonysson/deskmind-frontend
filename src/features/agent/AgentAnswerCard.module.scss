@@ -1,0 +1,116 @@
+@use "../../styles/variables" as *;
+
+.card {
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  background: $color-surface;
+  box-shadow: $shadow-card;
+  overflow: hidden; // le pied de carte suit l'arrondi
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 24px;
+  border-bottom: 1px solid $color-border;
+
+  h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 600;
+  }
+}
+
+// « À relire avant envoi » : pastille ambre, en mono.
+.chip {
+  padding: 3px 10px;
+  border-radius: 8px;
+  font-family: $font-mono;
+  font-size: 0.78rem;
+  color: $color-warning-text;
+  background: $color-warning-soft;
+}
+
+.words {
+  margin-left: auto;
+  font-family: $font-mono;
+  font-size: 0.82rem;
+  color: $color-muted;
+}
+
+.body {
+  padding: 8px 24px 24px;
+}
+
+.status {
+  min-height: 1.5em;
+  margin: 8px 0;
+  color: $color-muted;
+  font-style: italic;
+
+  &:empty {
+    min-height: 0;
+    margin: 0;
+  }
+}
+
+.block + .block {
+  margin-top: $space-lg;
+}
+
+.label {
+  @include label-caps;
+
+  margin: $space-md 0 $space-sm;
+  color: $color-muted;
+}
+
+.labelAccent {
+  color: $color-primary;
+}
+
+// Le brouillon : un encadré bleuté, le texte un peu plus grand (c'est ce qu'on va envoyer).
+.draft {
+  padding: 18px 22px;
+  border: 1px solid color-mix(in srgb, #{$color-primary} 18%, #{$color-border});
+  border-radius: 14px;
+  font-size: 1.02rem;
+  line-height: 1.65;
+  background: $color-primary-soft;
+}
+
+.handoff {
+  margin-top: $space-md;
+  padding: $space-md;
+  border-radius: $radius;
+  color: $color-warning-text;
+  background: $color-warning-soft;
+}
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: $space-md;
+  padding: $space-md 0;
+}
+
+.empty {
+  margin: 0;
+  color: $color-muted;
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-md;
+  padding: 16px 24px;
+  border-top: 1px solid $color-border;
+}
+
+.hint {
+  font-size: 0.9rem;
+  color: $color-muted;
+}

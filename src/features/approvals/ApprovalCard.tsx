@@ -1,4 +1,7 @@
-import { useState } from "react";
+import { useForm, useStore } from "@tanstack/react-form";
+import { ErrorPanel } from "../../components/ErrorPanel";
+import { FieldError } from "../../components/FieldError";
+import { decisionSchema, type DecisionAction, type DecisionInput } from "./decision-schema";
 import { formatCents, LEVEL_LABEL, STATUS_LABEL } from "./format";
 import type { Approval } from "./types";
 import { useDecideApproval } from "./use-approvals";
@@ -6,10 +9,86 @@ import styles from "./Approvals.module.scss";
 
 const dateTime = new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeStyle: "short" });
 
-export function ApprovalCard({ approval }: { approval: Approval }) {
-  const [note, setNote] = useState("");
+const emptyDecision: DecisionInput = { action: "approve", note: "" };
+
+// Le formulaire de décision : une note, deux boutons. La règle de la note dépend du bouton (voir decision-schema.ts).
+function DecisionForm({ approvalId }: { approvalId: string }) {
   const decide = useDecideApproval();
-  const noteOk = note.trim().length >= 3;
+  const form = useForm({
+    defaultValues: emptyDecision,
+    validators: { onChange: decisionSchema },
+    onSubmit: async ({ value, formApi }) => {
+      const { action, note } = decisionSchema.parse(value); // sortie nettoyée (trim)
+      try {
+        await decide.mutateAsync({ id: approvalId, action, note: note || undefined });
+        formApi.reset();
+      } catch {
+        // L'erreur est déjà affichée par <ErrorPanel> (decide.error) : rien à faire ici.
+      }
+    },
+  });
+
+  // Une erreur ne s'affiche qu'après un premier clic : on ne gronde pas avant que l'utilisateur ait agi.
+  const submitted = useStore(form.store, (state) => state.submissionAttempts > 0);
+
+  // Le bouton cliqué choisit la règle : on range l'action DANS les valeurs, puis on valide le tout.
+  function submit(action: DecisionAction) {
+    form.setFieldValue("action", action);
+    void form.handleSubmit();
+  }
+
+  return (
+    <form
+      className={styles.actions}
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        submit("approve");
+      }}
+    >
+      <form.Field name="note">
+        {(field) => {
+          const id = `note-${approvalId}`;
+          const show = submitted && !field.state.meta.isValid;
+          return (
+            <>
+              <label htmlFor={id} className="visually-hidden">
+                Note de décision
+              </label>
+              <textarea
+                id={id}
+                value={field.state.value}
+                onChange={(e) => field.handleChange(e.target.value)}
+                onBlur={field.handleBlur}
+                aria-invalid={show}
+                aria-describedby={`${id}-error`}
+                placeholder="Note (obligatoire pour refuser)"
+                rows={2}
+              />
+              <FieldError id={`${id}-error`} errors={field.state.meta.errors} show={show} />
+            </>
+          );
+        }}
+      </form.Field>
+      <form.Subscribe selector={(state) => state.isSubmitting}>
+        {(isSubmitting) => (
+          <div className={styles.buttons}>
+            <button type="submit" className={styles.approve} disabled={isSubmitting}>
+              Approuver
+            </button>
+            <button type="button" disabled={isSubmitting} onClick={() => submit("reject")}>
+              Refuser
+            </button>
+          </div>
+        )}
+      </form.Subscribe>
+      {/* Pas de « Réessayer » : une décision ne se rejoue pas automatiquement (409, 403…). */}
+      {decide.isError && <ErrorPanel error={decide.error} />}
+    </form>
+  );
+}
+
+export function ApprovalCard({ approval }: { approval: Approval }) {
 
   return (
     <article className={`${styles.card} ${styles[approval.status]}`}>
@@ -19,7 +98,11 @@ export function ApprovalCard({ approval }: { approval: Approval }) {
       </header>
 
       <p>
-        Remboursement de <b>{approval.invoiceId}</b> · client {approval.customerId} · ticket {approval.ticketId}
+        Remboursement de <b>{approval.invoiceId}</b>
+      </p>
+      {/* Les identifiants en mono, comme partout ailleurs (4.10). */}
+      <p className={styles.ids}>
+        client {approval.customerId} · ticket {approval.ticketId}
       </p>
       <p className={styles.muted}>
         {formatCents(approval.amountHtCents)} HT + {formatCents(approval.vatCents)} TVA · {approval.rule} : {approval.explanation}
@@ -39,38 +122,9 @@ export function ApprovalCard({ approval }: { approval: Approval }) {
 
       {/* canDecide vient du serveur. Le cacher ne protège rien : l'API revérifie le rôle à chaque clic. */}
       {approval.status === "pending" && !approval.canDecide && (
-  <p className={styles.muted}>
-    En attente d'un autre valideur (niveau requis : {LEVEL_LABEL[approval.requiredLevel]}).
-  </p>
-)}
-      {approval.canDecide && (
-        <div className={styles.actions}>
-          <textarea
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            placeholder="Note (obligatoire pour refuser)"
-            maxLength={500}
-            rows={2}
-          />
-          <div className={styles.buttons}>
-            <button
-              className={styles.approve}
-              disabled={decide.isPending}
-              onClick={() => decide.mutate({ id: approval.id, action: "approve", note: note.trim() || undefined })}
-            >
-              Approuver
-            </button>
-            <button
-              disabled={decide.isPending || !noteOk}
-              title={noteOk ? undefined : "Indique le motif du refus"}
-              onClick={() => decide.mutate({ id: approval.id, action: "reject", note: note.trim() })}
-            >
-              Refuser
-            </button>
-          </div>
-        </div>
+        <p className={styles.muted}>En attente d'un autre valideur (niveau requis : {LEVEL_LABEL[approval.requiredLevel]}).</p>
       )}
-      {decide.isError && <p className={styles.error}>{decide.error.message}</p>}
+      {approval.canDecide && <DecisionForm approvalId={approval.id} />}
     </article>
   );
 }

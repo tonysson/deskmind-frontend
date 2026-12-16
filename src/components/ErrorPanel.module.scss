@@ -1,0 +1,32 @@
+@use "../styles/variables" as *;
+
+.panel {
+  margin-top: $space-md;
+  padding: $space-sm $space-md;
+  border: 1px dashed $color-danger;
+  border-radius: $radius;
+  color: $color-text;
+
+  p {
+    margin: 4px 0;
+  }
+
+  button {
+    margin-top: $space-sm;
+  }
+}
+
+.title {
+  font-weight: 600;
+  color: $color-danger;
+}
+
+.detail {
+  font-size: 0.9rem;
+}
+
+.ref {
+  font-size: 0.75rem;
+  color: $color-muted;
+  font-family: ui-monospace, monospace;
+}

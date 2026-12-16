@@ -20,15 +20,49 @@
 }
 
 .status {
+  min-height: 1.5em; // la zone existe toujours (aria-live) : pas de saut de mise en page
   color: $color-muted;
   font-style: italic;
+
+  &:empty {
+    min-height: 0;
+    margin: 0;
+  }
 }
 
-.steps {
+// La liste des tours : une ligne verticale relie les tours, comme une frise.
+.turns {
+  list-style: none;
+  margin: $space-md 0;
+  padding: 0 0 0 $space-md;
+  border-left: 2px solid $color-border;
+  display: flex;
+  flex-direction: column;
+  gap: $space-md;
+}
+
+.turnHead {
+  display: flex;
+  align-items: center;
+  gap: $space-sm;
+  margin: 0 0 $space-sm;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: $color-muted;
+}
+
+.badge {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: $color-primary-soft;
+  color: $color-primary;
+  font-weight: 500;
+}
+
+.turnSteps {
   display: flex;
   flex-direction: column;
   gap: $space-sm;
-  margin: $space-md 0;
 }
 
 .step {
@@ -72,6 +106,7 @@
 }
 
 .meta {
+  white-space: nowrap;
   margin-left: auto;
   font-size: 0.8rem;
   color: $color-muted;
@@ -85,16 +120,44 @@
   text-transform: uppercase;
 }
 
-.answer {
+// Pas de white-space: pre-wrap ici : c'est le Markdown qui fait les paragraphes.
+.answer,
+.analysis {
+  margin-top: $space-sm;
   padding: $space-md;
   border-radius: $radius;
-  background: #eef2ff;
   line-height: 1.5;
-  white-space: pre-wrap;
+}
+
+.answer {
+  background: $color-primary-soft;
+}
+
+.analysis {
+  background: $color-background;
+  border: 1px dashed $color-border;
+}
+
+.answerHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-sm;
+
+  .label {
+    margin: 0;
+  }
+}
+
+.footer {
+  margin: $space-md 0 0;
+  font-size: 0.8rem;
+  color: $color-muted;
+  text-align: right;
 }
 
 .handoff {
   padding: $space-md;
   border-radius: $radius;
-  background: #fef3c7;
+  background: $color-warning-soft;
 }

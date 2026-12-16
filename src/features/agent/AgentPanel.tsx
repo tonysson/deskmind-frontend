@@ -1,6 +1,10 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
+import { ErrorPanel } from "../../components/ErrorPanel";
+import { CopyButton } from "../../components/CopyButton";
+import { Markdown } from "../../components/Markdown";
 import { approvalKeys } from "../approvals/use-approvals";
+import { formatDuration, groupByTurn, splitAgentAnswer, type TurnGroup } from "./agent-format";
 import type { AgentStopReason, ToolStep } from "./types";
 import { useAgentStream } from "./use-agent-stream";
 import styles from "./Agent.module.scss";
@@ -22,6 +26,8 @@ const STOP_MESSAGE: Record<Exclude<AgentStopReason, "answered">, string> = {
   llm_stopped: "L'assistant s'est arrêté sans répondre.",
 };
 
+const tokens = new Intl.NumberFormat("fr-FR"); // 5430 → « 5 430 »
+
 function pretty(value: unknown): string {
   if (typeof value === "string") {
     try {
@@ -37,13 +43,14 @@ function Step({ step }: { step: ToolStep }) {
   const icon = step.status === "running" ? "⏳" : step.status === "ok" ? "✓" : "⚠️";
   return (
     // <details> : repliable sans une ligne de JavaScript, accessible au clavier.
-    <details className={`${styles.step} ${styles[step.status]}`}>
+    // Une étape en erreur s'ouvre d'elle-même : c'est celle que l'humain doit lire.
+    <details className={`${styles.step} ${styles[step.status]}`} open={step.status === "error" || undefined}>
       <summary>
-        <span>{icon}</span>
+        <span aria-hidden="true">{icon}</span>
         <span className={styles.stepName}>{TOOL_LABEL[step.name] ?? step.name}</span>
         <span className={styles.meta}>
-          tour {step.turn}
-          {step.durationMs !== undefined && ` · ${step.durationMs} ms`}
+          {step.status === "running" ? "en cours…" : step.durationMs !== undefined && formatDuration(step.durationMs)}
+          {step.status === "error" && " · erreur"}
         </span>
       </summary>
       <p className={styles.label}>Arguments proposés par le modèle</p>
@@ -56,6 +63,75 @@ function Step({ step }: { step: ToolStep }) {
       )}
     </details>
   );
+}
+
+// Un tour de la boucle : « le modèle a demandé ces outils, puis a relu leurs résultats ».
+function Turn({ group }: { group: TurnGroup }) {
+  const parallel = group.steps.length > 1;
+  return (
+    <li className={styles.turn}>
+      <p className={styles.turnHead}>
+        Tour {group.turn}
+        {parallel && <span className={styles.badge}>{group.steps.length} outils en parallèle</span>}
+      </p>
+      <div className={styles.turnSteps}>
+        {group.steps.map((step) => (
+          <Step key={step.id} step={step} />
+        ))}
+      </div>
+    </li>
+  );
+}
+
+// La réponse finale : l'analyse pour l'agent, le brouillon pour le client (copiable).
+// streaming : le texte s'écrit encore. On le montre, mais sans bouton Copier (on ne copie pas un texte inachevé).
+function AgentAnswer({ answer, streaming = false }: { answer: string; streaming?: boolean }) {
+  const { analysis, draft } = splitAgentAnswer(answer);
+  if (!draft && streaming && analysis) {
+    // L'analyse s'écrit, le brouillon n'a pas encore commencé.
+    return (
+      <div className={styles.analysis}>
+        <p className={styles.label}>Analyse (pour toi, pas pour le client)</p>
+        <Markdown text={analysis} />
+      </div>
+    );
+  }
+  if (!draft) {
+    // Format non respecté : on montre tout, sans rien deviner.
+    return (
+      <div className={styles.answer}>
+        <div className={styles.answerHead}>
+          <p className={styles.label}>Réponse proposée (à relire avant envoi)</p>
+          {!streaming && <CopyButton text={answer} />}
+        </div>
+        <Markdown text={answer} />
+      </div>
+    );
+  }
+  return (
+    <>
+      {analysis && (
+        <div className={styles.analysis}>
+          <p className={styles.label}>Analyse (pour toi, pas pour le client)</p>
+          <Markdown text={analysis} />
+        </div>
+      )}
+      <div className={styles.answer}>
+        <div className={styles.answerHead}>
+          <p className={styles.label}>Brouillon pour le client (à relire avant envoi)</p>
+          {!streaming && <CopyButton text={draft} label="Copier le brouillon" />}
+        </div>
+        <Markdown text={draft} />
+      </div>
+    </>
+  );
+}
+
+function statusText(phase: string | undefined, turn: number | undefined): string {
+  if (phase === "tools") return "Consultation des outils…";
+  if (phase === "writing") return "L'assistant écrit…";
+  if (turn) return `L'assistant réfléchit (tour ${turn})…`;
+  return "Connexion…";
 }
 
 export function AgentPanel({ ticketId }: { ticketId: string }) {
@@ -78,28 +154,27 @@ export function AgentPanel({ ticketId }: { ticketId: string }) {
         {streaming ? <button onClick={stop}>■ Stop</button> : <button onClick={start}>{view ? "Relancer" : "Assister"}</button>}
       </div>
 
-      {streaming && (
-        <p className={styles.status}>
-          {view?.phase === "tools" ? "Consultation des outils…" : view?.turn ? `L'assistant réfléchit (étape ${view.turn})…` : "Connexion…"}
-        </p>
-      )}
+      {/* aria-live : le lecteur d'écran annonce les changements de statut, sans que l'utilisateur bouge. */}
+      <p className={styles.status} aria-live="polite">
+        {streaming ? statusText(view?.phase, view?.turn) : ""}
+      </p>
 
       {view && view.steps.length > 0 && (
-        <div className={styles.steps}>
-          {view.steps.map((step) => (
-            <Step key={step.id} step={step} />
+        <ol className={styles.turns} aria-label="Étapes de l'assistant">
+          {groupByTurn(view.steps).map((group) => (
+            <Turn key={group.turn} group={group} />
           ))}
-        </div>
+        </ol>
       )}
 
+      {/* Pendant le flux : le texte provisoire, découpé Analyse / Brouillon dès que les titres arrivent. */}
+      {streaming && view?.liveText && <AgentAnswer answer={view.liveText} streaming />}
+
       {isError ? (
-        <p className={styles.error}>{error.message}</p>
+        <ErrorPanel error={error} onRetry={start} />
       ) : view?.phase === "done" ? (
         view.answer ? (
-          <div className={styles.answer}>
-            <p className={styles.label}>Réponse proposée (à relire avant envoi)</p>
-            <p>{view.answer}</p>
-          </div>
+          <AgentAnswer answer={view.answer} />
         ) : (
           <div className={styles.handoff}>
             {view.stopReason && view.stopReason !== "answered" && STOP_MESSAGE[view.stopReason]} À traiter par un agent.
@@ -110,8 +185,9 @@ export function AgentPanel({ ticketId }: { ticketId: string }) {
       )}
 
       {view?.usage && !streaming && (
-        <p className={styles.meta}>
-          {view.steps.length} appel(s) d'outils · {view.usage.inputTokens + view.usage.outputTokens} tokens
+        <p className={styles.footer}>
+          {view.turn} tour(s) · {view.steps.length} outil(s) · {tokens.format(view.usage.inputTokens + view.usage.outputTokens)} tokens
+          {view.elapsedMs !== null && ` · ${formatDuration(view.elapsedMs)}`}
         </p>
       )}
     </section>

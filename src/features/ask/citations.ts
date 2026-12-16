@@ -1,23 +1,20 @@
 import type { Citation } from "./types";
 
-export type Segment = { kind: "text"; value: string } | { kind: "cite"; n: number; citation: Citation };
-
 const CITATION = /\[([^\]\s]+#\d+)\]/g; // [factura/cgv-abonnement-remboursement#4]
 
-// Découpe la réponse en morceaux de texte et en renvois numérotés [1], [2]…
+// Remplace chaque marqueur [id] par un lien Markdown numéroté [1](#cite-1), que <Markdown> affiche en renvoi.
 // Seuls les ids présents dans `citations` (vérifiés par le backend) deviennent des renvois ;
 // les autres (citation inventée, ou réponse encore en cours) sont retirés du texte.
-export function splitCitations(text: string, citations: Citation[]): Segment[] {
+export function linkCitations(text: string, citations: Citation[]): string {
   const numberOf = new Map(citations.map((c, i) => [c.chunkId, i + 1]));
-  const segments: Segment[] = [];
-  let last = 0;
-  for (const match of text.matchAll(CITATION)) {
-    if (match.index > last) segments.push({ kind: "text", value: text.slice(last, match.index) });
-    const n = numberOf.get(match[1] ?? "");
-    const citation = citations[(n ?? 0) - 1];
-    if (n !== undefined && citation) segments.push({ kind: "cite", n, citation });
-    last = match.index + match[0].length;
-  }
-  if (last < text.length) segments.push({ kind: "text", value: text.slice(last) });
-  return segments;
+  return text.replace(CITATION, (_marker, id: string) => {
+    const n = numberOf.get(id);
+    return n === undefined ? "" : `[${n}](#cite-${n})`;
+  });
+}
+
+// Le dernier morceau du chemin de section (« Art. 7 > 7.3 Double prélèvement » → « 7.3 Double prélèvement »).
+export function shortSection(citation: Citation): string | null {
+  const last = citation.section.split(" > ").at(-1) ?? "";
+  return last && last !== citation.title ? last : null;
 }

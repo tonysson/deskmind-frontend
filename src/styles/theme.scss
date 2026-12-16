@@ -1,0 +1,65 @@
+// Les couleurs du thème, en PROPRIÉTÉS CSS (voir leçon 4.7).
+// 4.10 : nouvelles valeurs (maquette « DeskMind Ticket v3 ») : fond gris-bleu, encre sombre, accent sarcelle.
+// Les NOMS ne changent pas : les composants n'ont pas à le savoir.
+
+:root {
+  color-scheme: light;
+  --color-background: #f3f6f9; // fond de page
+  --color-surface: #ffffff; // cartes
+  --color-surface-sunken: #e8edf2; // creux : fond des onglets segmentés
+  --color-text: #111b22; // encre
+  --color-muted: #5b6b78;
+  --color-border: #dde4ea;
+  --color-primary: #0f766e; // accent sarcelle : liens, libellés mis en avant (contraste AA sur blanc)
+  --color-primary-dot: #14b8a6; // pastilles (logo, points d'état)
+  --color-primary-soft: #eef5fc; // fond du brouillon
+  --color-primary-fill: #111b22; // fonds pleins : boutons principaux, badges (encre)
+  --color-on-primary: #ffffff;
+  --color-feature: #111b22; // la carte mise en avant (Résumé IA)
+  --color-on-feature: #ffffff;
+  --color-on-feature-muted: #9fb0bd;
+  --color-danger: #dc2626;
+  --color-success: #15803d;
+  --color-success-soft: #dcfce7;
+  --color-warning: #d97706;
+  --color-warning-soft: #fdf0d8;
+  --color-warning-text: #b45309;
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 6%), 0 6px 16px rgb(16 24 40 / 5%);
+  --shadow-popover: 0 12px 32px rgb(16 24 40 / 16%);
+}
+
+@mixin dark-tokens {
+  color-scheme: dark;
+  --color-background: #0c1318;
+  --color-surface: #141d24;
+  --color-surface-sunken: #1b262e;
+  --color-text: #e6edf2;
+  --color-muted: #93a4b1;
+  --color-border: #26333d;
+  --color-primary: #2dd4bf;
+  --color-primary-dot: #2dd4bf;
+  --color-primary-soft: #132532;
+  --color-primary-fill: #e6edf2; // en sombre, les boutons pleins s'INVERSENT : fond clair, texte sombre
+  --color-on-primary: #0c1318;
+  --color-feature: #1b2a34;
+  --color-on-feature: #e6edf2;
+  --color-on-feature-muted: #93a4b1;
+  --color-danger: #f87171;
+  --color-success: #4ade80;
+  --color-success-soft: #12301f;
+  --color-warning: #fbbf24;
+  --color-warning-soft: #3a2a0c;
+  --color-warning-text: #fcd34d;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 40%);
+  --shadow-popover: 0 12px 32px rgb(0 0 0 / 55%);
+}
+
+:root[data-theme="dark"] {
+  @include dark-tokens;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    @include dark-tokens;
+  }
+}

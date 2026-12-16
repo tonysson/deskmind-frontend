@@ -6,23 +6,45 @@ function authHeaders(): Record<string, string> {
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
+// Une erreur HTTP, avec tout ce qu'il faut pour bien l'AFFICHER (voir describe-error.ts).
+// status 0 = la requête n'a jamais eu de réponse (serveur arrêté, réseau coupé, CORS).
 export class ApiError extends Error {
   readonly status: number;
-  constructor(status: number, message: string) {
+  readonly retryAfterSeconds: number | null; // en-tête Retry-After (429) : QUAND réessayer
+  readonly requestId: string | null; // en-tête x-request-id : la référence à donner au support
+  constructor(status: number, message: string, details: { retryAfterSeconds?: number | null; requestId?: string | null } = {}) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.retryAfterSeconds = details.retryAfterSeconds ?? null;
+    this.requestId = details.requestId ?? null;
   }
 }
 
+function retryAfterOf(response: Response): number | null {
+  const seconds = Number(response.headers.get("Retry-After"));
+  return Number.isFinite(seconds) && seconds > 0 ? seconds : null;
+}
+
 export async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
-  const response = await fetch(`${API_URL}${path}`, {
-    ...init,
-    headers: { ...authHeaders(), ...init.headers },
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      ...init,
+      headers: { ...authHeaders(), ...init.headers },
+    });
+  } catch (error) {
+    // Une annulation volontaire (Stop, page quittée) n'est PAS une panne : on la laisse passer telle quelle.
+    if (error instanceof DOMException && error.name === "AbortError") throw error;
+    // fetch ne lève une exception que si AUCUNE réponse n'est arrivée.
+    throw new ApiError(0, "Le serveur est injoignable.");
+  }
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
-    throw new ApiError(response.status, typeof body.error === "string" ? body.error : `Erreur HTTP ${response.status}`);
+    throw new ApiError(response.status, typeof body.error === "string" ? body.error : `Erreur HTTP ${response.status}`, {
+      retryAfterSeconds: retryAfterOf(response),
+      requestId: response.headers.get("x-request-id"),
+    });
   }
   return response;
 }

@@ -1,13 +1,76 @@
 @use "../../styles/variables" as *;
 
-.panel { margin-top: $space-lg; padding: $space-md; border: 1px solid $color-border; border-radius: $radius; background: $color-surface; }
-.header {
-  display: flex; align-items: center; justify-content: space-between;
-  h2 { margin: 0; font-size: 1rem; }
+// 4.10c : la carte « mise en avant » de la colonne de droite (fond encre, texte clair).
+.panel {
+  padding: 22px 24px;
+  border-radius: $radius-lg;
+  color: $color-on-feature;
+  background: $color-feature;
 }
-.status { color: $color-muted; font-style: italic; }
-.text { white-space: pre-wrap; line-height: 1.5; }
-.cursor { animation: blink 1s steps(1) infinite; color: $color-primary; }
-@keyframes blink { 50% { opacity: 0; } }
-.meta { font-size: 0.8rem; color: $color-muted; }
-.error { color: $color-danger; }
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-md;
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: $color-primary-dot;
+}
+
+// Bouton « contour » sur fond sombre.
+.button {
+  border-color: color-mix(in srgb, #{$color-on-feature} 30%, transparent);
+  color: $color-on-feature;
+  background: transparent;
+
+  &:hover:not(:disabled) {
+    border-color: $color-on-feature;
+  }
+}
+
+.empty,
+.status,
+.meta {
+  margin: 14px 0 0;
+  color: $color-on-feature-muted;
+}
+
+.status {
+  font-style: italic;
+}
+
+.text {
+  margin: 14px 0 0;
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+
+.cursor {
+  color: $color-primary-dot;
+  animation: blink 1s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.meta {
+  font-family: $font-mono;
+  font-size: 0.78rem;
+}

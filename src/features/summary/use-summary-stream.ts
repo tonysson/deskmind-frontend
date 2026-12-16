@@ -1,5 +1,6 @@
-import { experimental_streamedQuery as streamedQuery, useQuery, useQueryClient } from "@tanstack/react-query";
+import { experimental_streamedQuery as streamedQuery, useQuery } from "@tanstack/react-query";
 import { apiFetch } from "../../lib/api";
+import { detachedStream, stopStream } from "../../lib/detached-stream";
 import { readSseEvents } from "../../lib/sse";
 import { ticketKeys } from "../tickets/use-tickets";
 import { initialSummary, summaryReducer } from "./summary-reducer";
@@ -18,13 +19,13 @@ async function* streamSummary(ticketId: string, signal: AbortSignal): AsyncGener
 }
 
 export function useSummaryStream(ticketId: string) {
-  const queryClient = useQueryClient();
   const queryKey = summaryKey(ticketId);
 
   const query = useQuery({
     queryKey,
     queryFn: streamedQuery({
-      streamFn: ({ signal }) => streamSummary(ticketId, signal),
+      // On ne lit PAS le signal de Query : quitter la page ne coupe pas le résumé (voir detached-stream.ts).
+      streamFn: () => detachedStream(queryKey, (signal) => streamSummary(ticketId, signal)),
       reducer: summaryReducer,
       initialValue: initialSummary,
     }),
@@ -36,7 +37,6 @@ export function useSummaryStream(ticketId: string) {
   return {
     ...query,
     start: () => query.refetch(),
-    // Annule le fetch → le backend reçoit "close" → il coupe l'appel au LLM.
-    stop: () => queryClient.cancelQueries({ queryKey }),
+    stop: () => stopStream(queryKey),
   };
 }

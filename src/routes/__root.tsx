@@ -1,0 +1,52 @@
+import type { QueryClient } from "@tanstack/react-query";
+import { createRootRouteWithContext, Link, Outlet } from "@tanstack/react-router";
+import { ThemeSelect } from "../components/ThemeSelect";
+import { useApprovals } from "../features/approvals/use-approvals";
+import { AskSessionProvider } from "../features/ask/AskSessionProvider";
+import styles from "../styles/shell.module.scss";
+
+// Ce que chaque route reçoit dans son contexte (fourni par createRouter dans router.ts).
+export interface RouterContext {
+  queryClient: QueryClient;
+}
+
+export const Route = createRootRouteWithContext<RouterContext>()({
+  component: Shell,
+  notFoundComponent: () => <p className={styles.placeholder}>Cette page n'existe pas.</p>,
+});
+
+// Le SHELL : ce qui ne change jamais d'une page à l'autre. <Outlet /> = « ici, la page de l'URL actuelle ».
+function Shell() {
+  // Le compteur de l'onglet : les demandes que JE peux trancher (même clé que la file : un seul appel réseau).
+  const pending = useApprovals({ status: "pending" });
+  const toDecide = pending.data?.filter((a) => a.canDecide).length ?? 0;
+
+  return (
+    <div className={styles.layout}>
+      <header className={styles.topbar}>
+        {/* exact : le logo n'est « page actuelle » que sur /tickets même, pas sur /tickets/f1. */}
+        <Link to="/tickets" className={styles.brand} activeOptions={{ exact: true }}>
+          <span className={styles.logo} aria-hidden="true" />
+          DeskMind
+        </Link>
+        <nav className={styles.tabs}>
+          {/* activeProps : le lien de la page actuelle reçoit cette classe (et aria-current="page"). */}
+          <Link to="/tickets" activeProps={{ className: styles.active }}>
+            Tickets
+          </Link>
+          <Link to="/ask" activeProps={{ className: styles.active }}>
+            Poser une question
+          </Link>
+          <Link to="/approvals" activeProps={{ className: styles.active }}>
+            Validations{toDecide > 0 && <span className={styles.count}>{toDecide}</span>}
+          </Link>
+        </nav>
+        <ThemeSelect />
+      </header>
+      {/* Au-dessus de l'Outlet : l'historique des questions survit au changement de page. */}
+      <AskSessionProvider>
+        <Outlet />
+      </AskSessionProvider>
+    </div>
+  );
+}

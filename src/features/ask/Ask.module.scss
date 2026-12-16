@@ -1,18 +1,62 @@
 @use "../../styles/variables" as *;
 
+.title {
+  margin: 0 0 4px;
+  font-size: 2.2rem;
+  font-weight: 650;
+}
+
+.lead {
+  margin: 0 0 $space-lg;
+  color: $color-muted;
+}
+
+// 4.10 : le formulaire devient une carte « composer » : le champ sans bordure, les options en bas.
 .form {
   display: flex;
   flex-direction: column;
   gap: $space-sm;
-  margin-bottom: $space-lg;
+  margin-bottom: $space-xl;
+  padding: 16px 18px;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  background: $color-surface;
+  box-shadow: $shadow-card;
+
+  &:focus-within {
+    border-color: $color-primary;
+  }
 
   textarea {
-    font: inherit;
-    padding: $space-sm;
-    border: 1px solid $color-border;
-    border-radius: $radius;
+    padding: 4px 2px;
+    border: none;
+    font-size: 1.02rem;
     resize: vertical;
+    background: transparent;
+
+    &:focus-visible {
+      outline: none; // le cadre de la carte (focus-within) montre déjà le focus
+    }
   }
+
+  &:has(textarea[aria-invalid="true"]) {
+    border-color: $color-danger;
+  }
+}
+
+// Sous le champ : l'erreur à gauche, le compteur à droite.
+.fieldInfo {
+  display: flex;
+  justify-content: space-between;
+  gap: $space-sm;
+  min-height: 1.2em;
+}
+
+.counter {
+  margin-left: auto;
+  font-family: $font-mono;
+  font-size: 0.78rem;
+  color: $color-muted;
 }
 
 .formRow {
@@ -20,8 +64,16 @@
   align-items: center;
   justify-content: space-between;
   gap: $space-md;
+  padding-top: $space-sm;
+  border-top: 1px solid $color-border;
   font-size: 0.9rem;
   color: $color-muted;
+
+  button {
+    color: $color-on-primary;
+    background: $color-primary-fill;
+    border-color: $color-primary-fill;
+  }
 }
 
 .empty {
@@ -31,25 +83,30 @@
 
 .card {
   margin-bottom: $space-md;
-  padding: $space-md;
+  padding: 22px 24px;
   border: 1px solid $color-border;
-  border-radius: $radius;
+  border-radius: $radius-lg;
   background: $color-surface;
+  box-shadow: $shadow-card;
 }
 
 .question {
   margin-top: 0;
+  font-size: 1.1rem;
   font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 .badge {
   margin-left: $space-sm;
-  padding: 2px 6px;
+  padding: 3px 10px;
+  border-radius: 8px;
+  font-family: $font-mono;
   font-size: 0.75rem;
   font-weight: 400;
-  border-radius: $radius;
+  vertical-align: 2px;
   color: $color-primary;
-  border: 1px solid $color-primary;
+  background: $color-primary-soft;
 }
 
 .statusRow {
@@ -64,40 +121,50 @@
 }
 
 .answer {
-  white-space: pre-wrap;
-  line-height: 1.5;
+  font-size: 1.02rem;
+  line-height: 1.65;
 }
 
+// Le renvoi [1] : une petite pastille cliquable.
 .cite {
   margin-left: 2px;
-  font-size: 0.75rem;
-  vertical-align: super;
+  padding: 0 6px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.5;
+  vertical-align: 1px;
   color: $color-primary;
-  text-decoration: none;
-}
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: color-mix(in srgb, #{$color-primary} 12%, transparent);
+  cursor: pointer;
 
-.cursor {
-  animation: blink 1s steps(1) infinite;
-  color: $color-primary;
-}
-
-@keyframes blink {
-  50% {
-    opacity: 0;
+  &:hover {
+    border-color: $color-primary;
   }
 }
 
+
 .noAnswer {
   padding: $space-sm $space-md;
-  border-left: 3px solid $color-muted;
+  border-radius: $radius;
   color: $color-muted;
   background: $color-background;
 }
 
+.sourcesLabel {
+  @include label-caps;
+
+  margin: $space-lg 0 $space-sm;
+  padding-top: $space-md;
+  border-top: 1px solid $color-border;
+  color: $color-muted;
+}
+
 .sources {
-  margin: $space-md 0 0;
+  margin: 0;
   padding-left: $space-lg;
-  font-size: 0.85rem;
+  font-size: 0.88rem;
 
   li {
     margin-bottom: 4px;
@@ -106,9 +173,39 @@
 
 .section {
   display: block;
+  font-family: $font-mono;
+  font-size: 0.78rem;
   color: $color-muted;
 }
 
 .error {
   color: $color-danger;
+}
+// 4.4b : la bulle d'extrait. Position, largeur et hauteur max : calculées par Floating UI (voir SourcePeek).
+.popover {
+  z-index: 10;
+  width: 380px;
+  overflow: auto; // si le texte dépasse la hauteur disponible, on défile DANS la bulle
+  padding: $space-sm $space-md;
+  font-size: 0.85rem;
+  font-weight: 400;
+  text-align: left;
+  border: 1px solid $color-border;
+  border-radius: 14px;
+  background: $color-surface;
+  box-shadow: $shadow-popover;
+}
+
+.popoverHead {
+  margin: 0 0 $space-sm;
+}
+
+.internal {
+  display: table; // sur sa propre ligne, mais pas plus large que son texte
+  margin-top: 4px;
+  padding: 1px 6px;
+  font-size: 0.7rem;
+  border-radius: 6px;
+  color: $color-warning-text;
+  background: $color-warning-soft;
 }

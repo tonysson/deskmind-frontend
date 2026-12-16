@@ -1,6 +1,9 @@
 // Le contrat de /approvals, vu du front (recopié du backend : deux projets séparés).
 export type ApprovalLevel = "agent" | "team_lead" | "head_of_support";
-export type ApprovalStatus = "pending" | "approved" | "rejected";
+// La liste des statuts est une VALEUR (as const) : zod en a besoin pour valider l'URL (approvals-search.ts).
+// Le type en est déduit : une seule source de vérité.
+export const APPROVAL_STATUSES = ["pending", "approved", "rejected"] as const;
+export type ApprovalStatus = (typeof APPROVAL_STATUSES)[number];
 
 export interface Approval {
   id: string;

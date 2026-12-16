@@ -5,16 +5,40 @@
   align-items: center;
   justify-content: space-between;
   gap: $space-md;
+  margin-bottom: $space-lg;
+
+  h1 {
+    margin: 0;
+    font-size: 2.2rem;
+    font-weight: 650;
+  }
 }
 
+// 4.10 : les filtres en onglets « segmentés », comme la barre du haut.
 .filters {
   display: flex;
-  gap: $space-sm;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 12px;
+  background: $color-surface-sunken;
+}
+
+// Les filtres sont des liens (ils changent l'URL).
+.filter {
+  padding: 6px 14px;
+  border-radius: 9px;
+  color: $color-muted;
+  text-decoration: none;
+
+  &:hover {
+    color: $color-text;
+  }
 }
 
 .selected {
-  border-color: $color-primary;
-  color: $color-primary;
+  color: $color-text;
+  background: $color-surface;
+  box-shadow: $shadow-card;
 }
 
 .list {
@@ -23,56 +47,64 @@
   gap: $space-md;
 }
 
-.ticketSection {
-  margin-top: $space-lg;
-
-  h2 {
-    font-size: 1rem;
-  }
+.ticketSection h2 {
+  margin: $space-sm 0 $space-md;
+  font-size: 1.1rem;
+  font-weight: 600;
 }
 
 .card {
-  padding: $space-md;
+  padding: 22px 24px;
   border: 1px solid $color-border;
-  border-left-width: 4px;
-  border-radius: $radius;
+  border-radius: $radius-lg;
   background: $color-surface;
+  box-shadow: $shadow-card;
 
   p {
     margin: 4px 0;
   }
 }
 
-// La couleur de la bordure dit le statut d'un coup d'œil.
-.pending {
-  border-left-color: #f59e0b;
-}
-
-.approved {
-  border-left-color: #16a34a;
-}
-
-.rejected {
-  border-left-color: $color-danger;
-}
-
 .cardHeader {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  margin-bottom: $space-sm;
 }
 
 .amount {
-  font-size: 1.25rem;
+  font-size: 1.6rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
 }
 
+// Le statut : une pastille colorée (la couleur dit le statut d'un coup d'œil).
 .badge {
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  background: $color-background;
-  border: 1px solid $color-border;
+  padding: 3px 10px;
+  border-radius: 8px;
+  font-family: $font-mono;
+  font-size: 0.78rem;
+}
+
+.pending .badge {
+  color: $color-warning-text;
+  background: $color-warning-soft;
+}
+
+.approved .badge {
+  color: $color-success;
+  background: $color-success-soft;
+}
+
+.rejected .badge {
+  color: $color-danger;
+  background: color-mix(in srgb, #{$color-danger} 12%, transparent);
+}
+
+.ids {
+  font-family: $font-mono;
+  font-size: 0.82rem;
+  color: $color-muted;
 }
 
 .muted {
@@ -81,31 +113,42 @@
 }
 
 .decision {
-  font-style: italic;
+  margin-top: $space-sm !important;
+  padding: 10px 14px;
+  border-radius: $radius;
+  font-size: 0.92rem;
+  background: $color-background;
 }
 
 .actions {
-  margin-top: $space-sm;
+  margin-top: $space-md;
+  padding-top: $space-md;
+  border-top: 1px solid $color-border;
 
   textarea {
     width: 100%;
-    font: inherit;
-    padding: $space-sm;
+    padding: 10px 12px;
     border: 1px solid $color-border;
     border-radius: $radius;
+    resize: vertical;
+
+    &[aria-invalid="true"] {
+      border-color: $color-danger;
+    }
   }
 }
 
 .buttons {
   display: flex;
+  justify-content: flex-end;
   gap: $space-sm;
   margin-top: $space-sm;
 }
 
 .approve {
-  color: $color-surface;
-  background: $color-primary;
-  border-color: $color-primary;
+  color: $color-on-primary;
+  background: $color-primary-fill;
+  border-color: $color-primary-fill;
 }
 
 .error {

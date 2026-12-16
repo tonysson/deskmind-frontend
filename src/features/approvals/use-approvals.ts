@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiGet, apiPost } from "../../lib/api";
 import type { Approval, ApprovalFilter } from "./types";
 
@@ -15,14 +15,18 @@ function toQueryString(filter: ApprovalFilter): string {
   return qs ? `?${qs}` : "";
 }
 
-export function useApprovals(filter: ApprovalFilter) {
-  return useQuery({
+// queryOptions : la même définition sert au loader de la route (préchargement) et au composant.
+export const approvalsQuery = (filter: ApprovalFilter) =>
+  queryOptions({
     queryKey: approvalKeys.list(filter),
     queryFn: ({ signal }) => apiGet<Approval[]>(`/approvals${toQueryString(filter)}`, signal),
     // La file d'un team lead change sans qu'il agisse (un agent crée une demande) : on la relit toutes les 30 s.
     // Plus tard : une notification poussée par le serveur (SSE) au lieu de ce « polling ».
     refetchInterval: filter.status === "pending" ? 30_000 : false,
   });
+
+export function useApprovals(filter: ApprovalFilter) {
+  return useQuery(approvalsQuery(filter));
 }
 
 // Une ACTION (approuver, refuser) : c'est une mutation, pas une requête.

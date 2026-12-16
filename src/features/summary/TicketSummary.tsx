@@ -1,3 +1,4 @@
+import { ErrorPanel } from "../../components/ErrorPanel";
 import { useSummaryStream } from "./use-summary-stream";
 import styles from "./TicketSummary.module.scss";
 
@@ -15,19 +16,29 @@ export function TicketSummary({ ticketId }: { ticketId: string }) {
   return (
     <section className={styles.panel}>
       <div className={styles.header}>
-        <h2>Résumé IA</h2>
+        <h2>
+          <span className={styles.dot} aria-hidden="true" />
+          Résumé IA
+        </h2>
         {streaming ? (
-          <button onClick={stop}>■ Stop</button>
+          <button className={styles.button} onClick={stop}>
+            ■ Stop
+          </button>
         ) : (
-          <button onClick={start}>{data ? "Régénérer" : "Résumer"}</button>
+          <button className={styles.button} onClick={start}>
+            {data ? "Régénérer" : "Résumer"}
+          </button>
         )}
       </div>
+
+      {/* État vide : une phrase qui dit à quoi sert le bouton. */}
+      {!data && !streaming && !isError && <p className={styles.empty}>Obtenez une synthèse du ticket en quelques lignes.</p>}
 
       {streaming && <p className={styles.status}>{PHASE_LABEL[data?.phase ?? "waiting"]}</p>}
 
       {isError ? (
         // Une réponse interrompue ou refusée ne doit pas rester à l'écran comme si elle était valable.
-        <p className={styles.error}>{error.message}</p>
+        <ErrorPanel error={error} onRetry={start} />
       ) : (
         data?.text && (
           <p className={styles.text}>

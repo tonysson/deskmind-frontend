@@ -1,0 +1,11 @@
+@use "../styles/variables" as *;
+
+.error {
+  margin: 0;
+  font-size: 0.85rem;
+  color: $color-danger;
+
+  &:empty {
+    display: none;
+  }
+}

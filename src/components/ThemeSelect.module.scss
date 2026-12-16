@@ -1,0 +1,21 @@
+@use "../styles/variables" as *;
+
+// 4.10 : discret, poussé à droite de la barre (qui est claire, maintenant).
+.theme {
+  display: flex;
+  align-items: center;
+  gap: $space-sm;
+  margin-left: auto;
+  font-family: $font-mono;
+  font-size: 0.85rem;
+  color: $color-muted;
+
+  select {
+    font: inherit;
+    padding: 6px 10px;
+    border: 1px solid $color-border;
+    border-radius: $radius;
+    color: $color-text;
+    background: $color-surface;
+  }
+}

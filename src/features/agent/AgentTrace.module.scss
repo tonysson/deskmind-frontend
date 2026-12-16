@@ -1,0 +1,177 @@
+@use "../../styles/variables" as *;
+
+.card {
+  padding: 22px 24px;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  background: $color-surface;
+  box-shadow: $shadow-card;
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: $space-md;
+  margin-bottom: $space-md;
+
+  h2 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+}
+
+.sub {
+  margin: 2px 0 0;
+  font-family: $font-mono;
+  font-size: 0.82rem;
+  color: $color-muted;
+}
+
+// La frise : une ligne verticale relie les pastilles (dessinée par chaque élément, sauf le dernier).
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  column-gap: 14px;
+  padding-bottom: 18px;
+
+  &:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: 30px;
+    bottom: 0;
+    left: 13px;
+    width: 2px;
+    background: $color-border;
+  }
+}
+
+// La pastille : couleur et symbole selon l'état.
+.marker {
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 0.85rem;
+  font-weight: 700;
+  background: $color-surface-sunken;
+}
+
+.ok .marker {
+  color: $color-success;
+  background: $color-success-soft;
+}
+
+.error .marker {
+  color: $color-warning;
+  background: $color-warning-soft;
+}
+
+// En cours : un anneau qui tourne (immobile si le système demande moins d'animations).
+.running .marker {
+  border: 2px solid $color-border;
+  border-top-color: $color-primary;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .running .marker {
+    animation: none;
+  }
+}
+
+.details {
+  min-width: 0;
+
+  summary {
+    display: flex;
+    align-items: baseline;
+    gap: $space-sm;
+    cursor: pointer;
+    list-style: none; // pas de triangle : toute la ligne est cliquable
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+
+  pre {
+    max-height: 220px;
+    overflow: auto;
+    padding: $space-sm;
+    border-radius: 8px;
+    font-family: $font-mono;
+    font-size: 0.75rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+    background: $color-background;
+  }
+}
+
+.name {
+  font-weight: 500;
+}
+
+.meta {
+  margin-left: auto;
+  font-family: $font-mono;
+  font-size: 0.78rem;
+  white-space: nowrap;
+  color: $color-muted;
+}
+
+// ∥ = « parti en même temps que les autres outils du tour » (le détail est dans l'infobulle).
+.parallel {
+  margin-right: 6px;
+  text-decoration: none;
+  color: $color-primary;
+  cursor: help;
+}
+
+// Le code d'erreur métier (no_customer_on_ticket…) : visible sans déplier.
+.code {
+  grid-column: 2;
+  margin: 2px 0 0;
+  font-family: $font-mono;
+  font-size: 0.82rem;
+  color: $color-warning-text;
+}
+
+.label {
+  @include label-caps;
+
+  margin: $space-sm 0 4px;
+  font-size: 0.68rem;
+  color: $color-muted;
+}
+
+.empty {
+  margin: 0;
+  color: $color-muted;
+}
+
+.foot {
+  margin: 4px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid $color-border;
+  font-family: $font-mono;
+  font-size: 0.8rem;
+  text-align: right;
+  color: $color-muted;
+}

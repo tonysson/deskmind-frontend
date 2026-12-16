@@ -1,0 +1,123 @@
+@use "variables" as *;
+
+// Le SHELL : la barre du haut, puis la page (liste à gauche + contenu, ou contenu seul).
+.layout {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  grid-template-rows: auto 1fr;
+  min-height: 100vh;
+}
+
+// 4.10 : barre claire (même fond que la page), séparée par un simple filet.
+.topbar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: $space-xl;
+  padding: 14px $space-xl;
+  border-bottom: 1px solid $color-border;
+  background: $color-background;
+}
+
+// Le logo : un carré d'encre avec une pastille sarcelle, puis le nom.
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 1.3rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: $color-text;
+  text-decoration: none;
+}
+
+.logo {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: $color-feature;
+
+  &::after {
+    content: "";
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: $color-primary-dot;
+  }
+}
+
+// Onglets « segmentés » : un creux gris, l'onglet actif est une pastille blanche en relief.
+.tabs {
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 12px;
+  background: $color-surface-sunken;
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 18px;
+    border-radius: 9px;
+    color: $color-muted;
+    text-decoration: none;
+    transition: color 0.15s, background 0.15s;
+
+    &:hover {
+      color: $color-text;
+    }
+  }
+
+  .active {
+    color: $color-text;
+    background: $color-surface;
+    box-shadow: $shadow-card;
+  }
+}
+
+// Le compteur de l'onglet Validations : une petite pastille d'encre, chiffre en mono.
+.count {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 6px;
+  font-family: $font-mono;
+  font-size: 0.75rem;
+  line-height: 20px;
+  text-align: center;
+  color: $color-on-primary;
+  background: $color-primary-fill;
+}
+
+.sidebar {
+  padding: $space-lg;
+  border-right: 1px solid $color-border;
+}
+
+.content {
+  padding: $space-xl;
+}
+
+// Les pages de lecture (question, validations) : une colonne étroite et centrée.
+.narrow {
+  max-width: 880px;
+}
+
+.placeholder {
+  color: $color-muted;
+}
+
+// Une page occupe toute la grille sous la barre du haut ; ses enfants gardent les colonnes (sidebar | contenu).
+.view {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+}
+
+.full {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 0 auto;
+}

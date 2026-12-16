@@ -12,6 +12,7 @@ export interface AgentToolCall {
 
 export type AgentStreamEvent =
   | { type: "status"; status: "thinking"; turn: number }
+  | { type: "text_delta"; turn: number; text: string } // 4.5b : texte PROVISOIRE du tour en cours
   | { type: "tool_call"; id: string; turn: number; name: string; input: unknown }
   | { type: "tool_result"; id: string; turn: number; name: string; output: string; isError: boolean; durationMs: number }
   | {
@@ -36,10 +37,16 @@ export interface ToolStep {
 }
 
 export interface AgentView {
-  phase: "waiting" | "thinking" | "tools" | "done";
+  phase: "waiting" | "thinking" | "tools" | "writing" | "done";
   turn: number;
   steps: ToolStep[];
+  liveText: string; // le texte qui s'écrit (tour en cours). Provisoire : remplacé par answer au done
   answer: string | null;
   stopReason: AgentStopReason | null;
   usage: { inputTokens: number; outputTokens: number } | null;
+  elapsedMs: number | null; // mesuré par le FRONT : ce que l'utilisateur a réellement attendu
 }
+
+// Ce que le reducer reçoit : les événements du backend, plus un événement ajouté par le front.
+// On ne modifie pas le contrat du backend pour une mesure qui n'appartient qu'à l'écran.
+export type AgentViewEvent = AgentStreamEvent | { type: "elapsed"; ms: number };
