@@ -1,0 +1,511 @@
+@use "../../styles/variables" as *;
+
+// 5.2e : la page d'après la maquette « Base de connaissances - redesign ».
+.page {
+  max-width: 1240px;
+}
+
+// ---------- En-tête ----------
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: $space-md;
+  margin-bottom: $space-lg;
+
+  h1 {
+    margin: 0 0 $space-xs;
+    font-size: 2.4rem;
+    font-weight: 700;
+  }
+}
+
+.eyebrow {
+  @include label-caps;
+  margin: 0 0 $space-sm;
+  color: $color-primary;
+}
+
+.muted {
+  margin: 0;
+  color: $color-muted;
+}
+
+// Le bouton principal de la page : fond sarcelle (l'accent), comme sur la maquette.
+.importButton {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-sm;
+  padding: 12px 20px;
+  border: none;
+  font-weight: 600;
+  color: $color-on-primary; // blanc en clair, encre en sombre (le sarcelle y est clair) : toujours lisible
+  background: $color-primary;
+
+  &:hover:not(:disabled) {
+    opacity: 0.92;
+  }
+}
+
+// ---------- Zone de dépôt ----------
+.upload {
+  margin-bottom: $space-lg;
+}
+
+.dropzone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-md $space-lg;
+  padding: 20px 24px;
+  border: 1.5px dashed color-mix(in srgb, #{$color-primary} 45%, #{$color-border});
+  border-radius: $radius-lg;
+  background: $color-surface;
+  transition: border-color 0.15s, background 0.15s;
+
+  p {
+    margin: 2px 0;
+  }
+}
+
+// Un fichier survole la zone : on montre qu'elle va le prendre…
+.dragging {
+  border-color: $color-primary;
+  background: $color-primary-soft;
+}
+
+// … ou qu'elle va le refuser (mauvais type) : on le dit AVANT le lâcher.
+.dragReject {
+  border-color: $color-danger;
+  background: color-mix(in srgb, #{$color-danger} 8%, transparent);
+}
+
+.dropIcon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  color: $color-primary;
+  background: color-mix(in srgb, #{$color-primary} 12%, transparent);
+}
+
+.dropText {
+  flex: 1;
+  min-width: 260px;
+}
+
+.dropTitle {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+// Un bouton qui a l'air d'un lien (texte souligné, sarcelle).
+.inlineLink {
+  padding: 0;
+  border: none !important;
+  font-weight: 500;
+  color: $color-primary;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: none;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-sm;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-family: $font-mono;
+    font-size: 0.8rem;
+    color: $color-muted;
+    background: $color-surface-sunken;
+  }
+}
+
+// Le suivi des envois, sous la zone
+.uploads {
+  display: flex;
+  flex-direction: column;
+  gap: $space-xs;
+  margin: $space-md 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px $space-md;
+    padding: 8px 14px;
+    border-left: 3px solid $color-border;
+    border-radius: $radius;
+    background: $color-surface;
+  }
+
+  .lineSending {
+    border-left-color: $color-muted;
+  }
+
+  .lineQueued {
+    border-left-color: $color-primary;
+  }
+
+  .lineUnchanged {
+    border-left-color: $color-success;
+  }
+
+  .lineRejected {
+    border-left-color: $color-danger;
+  }
+
+  .meta {
+    display: inline;
+  }
+}
+
+.uploadState {
+  font-size: 0.88rem;
+  color: $color-muted;
+}
+
+.clear {
+  display: block;
+  margin: $space-xs 0 0 auto;
+  padding: 2px 8px;
+  border: none;
+  font-size: 0.85rem;
+  color: $color-muted;
+  background: none;
+}
+
+// ---------- La carte « Documents » ----------
+.card {
+  overflow: hidden;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  background: $color-surface;
+  box-shadow: $shadow-card;
+}
+
+.cardHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-md;
+  padding: 16px 20px;
+  border-bottom: 1px solid $color-border;
+
+  h2 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+}
+
+.count {
+  font-weight: 400;
+  color: $color-muted;
+}
+
+.live {
+  font-family: $font-mono;
+  font-size: 0.82rem;
+  color: $color-primary;
+
+  &:empty {
+    display: none;
+  }
+}
+
+// Les filtres en onglets « segmentés », comme la barre du haut.
+.filters {
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 12px;
+  background: $color-surface-sunken;
+}
+
+.filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 16px;
+  border-radius: 9px;
+  color: $color-muted;
+  text-decoration: none;
+
+  &:hover {
+    color: $color-text;
+  }
+}
+
+.filterFailed {
+  color: $color-danger;
+}
+
+.selected {
+  color: $color-text;
+  background: $color-surface;
+  box-shadow: $shadow-card;
+}
+
+.failedCount {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 6px;
+  font-family: $font-mono;
+  font-size: 0.72rem;
+  line-height: 18px;
+  text-align: center;
+  color: #fff;
+  background: $color-danger;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: $space-sm;
+  flex: 0 1 340px;
+  margin-left: auto;
+  padding: 9px 14px;
+  border: 1px solid $color-border;
+  border-radius: $radius;
+  color: $color-muted;
+  background: $color-surface;
+
+  &:focus-within {
+    border-color: $color-primary;
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    font: inherit;
+    color: $color-text;
+    background: none;
+  }
+}
+
+.empty {
+  margin: 0;
+  padding: 32px 20px;
+  text-align: center;
+  color: $color-muted;
+}
+
+// ---------- Le tableau ----------
+// Il défile horizontalement sur petit écran au lieu d'écraser les colonnes.
+.tableWrap {
+  overflow-x: auto;
+  transition: opacity 0.15s;
+}
+
+// L'ancienne page, affichée pendant le chargement de la nouvelle (keepPreviousData).
+.stale {
+  opacity: 0.6;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 14px 20px;
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid $color-border;
+  }
+
+  thead th {
+    @include label-caps;
+    padding-top: 12px;
+    padding-bottom: 12px;
+    font-weight: 500;
+    color: $color-muted;
+    background: color-mix(in srgb, #{$color-surface-sunken} 40%, #{$color-surface});
+  }
+
+  tbody tr:last-child > * {
+    border-bottom: none;
+  }
+
+  tbody th {
+    font-weight: 500;
+  }
+}
+
+.docCell {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.fileIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  color: $color-muted;
+  background: $color-surface-sunken;
+}
+
+.fileIconUpload {
+  color: $color-primary;
+  background: color-mix(in srgb, #{$color-primary} 12%, transparent);
+}
+
+.filename {
+  display: block;
+  font-weight: 500;
+}
+
+// Les métadonnées en mono (ids, dates), comme partout depuis la 4.10.
+.id,
+.date,
+.meta {
+  display: block;
+  font-family: $font-mono;
+  font-size: 0.82rem;
+  color: $color-muted;
+}
+
+.date {
+  color: $color-text;
+}
+
+.by {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.85rem;
+  color: $color-muted;
+}
+
+.number {
+  font-family: $font-mono;
+  text-align: right !important;
+}
+
+// ---------- Badges ----------
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  white-space: nowrap;
+  color: $color-muted;
+  background: $color-surface-sunken;
+}
+
+// Le point coloré devant le statut d'indexation.
+.dot::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentcolor;
+}
+
+// Statut d'indexation
+.queued,
+.processing {
+  color: $color-primary;
+  background: $color-primary-soft;
+}
+
+.indexed {
+  color: $color-success;
+  background: $color-success-soft;
+}
+
+.failed {
+  color: $color-danger;
+  background: color-mix(in srgb, #{$color-danger} 12%, transparent);
+}
+
+// Fiabilité : « Publié » plein (l'état final, rassurant), « À relire » attire l'œil (une action attend).
+.published {
+  color: $color-on-primary;
+  background: $color-primary;
+}
+
+.pending_review {
+  color: $color-warning-text;
+  background: $color-warning-soft;
+}
+
+.error {
+  margin: 6px 0 0;
+  font-size: 0.85rem;
+  color: $color-danger;
+}
+
+// ---------- Actions d'une ligne ----------
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: $space-sm;
+
+  button {
+    padding: 5px 12px;
+    font-size: 0.88rem;
+  }
+
+  .error {
+    flex-basis: 100%;
+    text-align: right;
+  }
+}
+
+.hint {
+  font-size: 0.82rem;
+  color: $color-muted;
+}
+
+.confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: $space-xs;
+}
+
+// Une icône seule, discrète : l'action destructive ne doit pas attirer l'œil.
+.actions .iconButton {
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  border-color: transparent;
+  color: $color-muted;
+  background: none;
+
+  &:hover:not(:disabled) {
+    border-color: transparent;
+    color: $color-danger;
+    background: color-mix(in srgb, #{$color-danger} 8%, transparent);
+  }
+}
+
+.danger {
+  color: #fff;
+  background: $color-danger;
+  border-color: $color-danger;
+}

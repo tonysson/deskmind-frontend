@@ -1,6 +1,10 @@
-import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiGet, apiPost } from "../../lib/api";
-import type { Approval, ApprovalFilter } from "./types";
+import type { Approval, ApprovalFilter, ApprovalPage } from "./types";
+
+// 5.2d-2 : 10 demandes par page. Une constante (et non un paramètre) : la page 1 de la file et le compteur
+// de l'onglet font ainsi EXACTEMENT la même requête (même clé de cache) → un seul appel réseau.
+export const APPROVALS_PAGE_SIZE = 10;
 
 export const approvalKeys = {
   all: ["approvals"] as const,
@@ -8,18 +12,21 @@ export const approvalKeys = {
 };
 
 function toQueryString(filter: ApprovalFilter): string {
-  const params = new URLSearchParams();
+  const params = new URLSearchParams({ limit: String(APPROVALS_PAGE_SIZE) });
   if (filter.status) params.set("status", filter.status);
   if (filter.ticketId) params.set("ticketId", filter.ticketId);
-  const qs = params.toString();
-  return qs ? `?${qs}` : "";
+  if (filter.after) params.set("after", filter.after);
+  if (filter.before) params.set("before", filter.before);
+  return `?${params.toString()}`;
 }
 
 // queryOptions : la même définition sert au loader de la route (préchargement) et au composant.
 export const approvalsQuery = (filter: ApprovalFilter) =>
   queryOptions({
     queryKey: approvalKeys.list(filter),
-    queryFn: ({ signal }) => apiGet<Approval[]>(`/approvals${toQueryString(filter)}`, signal),
+    queryFn: ({ signal }) => apiGet<ApprovalPage>(`/approvals${toQueryString(filter)}`, signal),
+    // Pendant le chargement de la page suivante, on garde l'ancienne à l'écran (pas de « Chargement… » qui clignote).
+    placeholderData: keepPreviousData,
     // La file d'un team lead change sans qu'il agisse (un agent crée une demande) : on la relit toutes les 30 s.
     // Plus tard : une notification poussée par le serveur (SSE) au lieu de ce « polling ».
     refetchInterval: filter.status === "pending" ? 30_000 : false,

@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from "./routes/__root"
 import { Route as IndexRouteImport } from "./routes/index"
 import { Route as ApprovalsRouteImport } from "./routes/approvals"
 import { Route as AskRouteImport } from "./routes/ask"
+import { Route as KnowledgeRouteImport } from "./routes/knowledge"
 import { Route as TicketsRouteImport } from "./routes/tickets"
 import { Route as TicketsIndexRouteImport } from "./routes/tickets.index"
 import { Route as TicketsTicketIdRouteImport } from "./routes/tickets.$ticketId"
@@ -29,6 +30,11 @@ const ApprovalsRoute = ApprovalsRouteImport.update({
 const AskRoute = AskRouteImport.update({
   id: "/ask",
   path: "/ask",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KnowledgeRoute = KnowledgeRouteImport.update({
+  id: "/knowledge",
+  path: "/knowledge",
   getParentRoute: () => rootRouteImport,
 } as any)
 const TicketsRoute = TicketsRouteImport.update({
@@ -51,6 +57,7 @@ export interface FileRoutesByFullPath {
   "/": typeof IndexRoute
   "/approvals": typeof ApprovalsRoute
   "/ask": typeof AskRoute
+  "/knowledge": typeof KnowledgeRoute
   "/tickets": typeof TicketsRouteWithChildren
   "/tickets/$ticketId": typeof TicketsTicketIdRoute
   "/tickets/": typeof TicketsIndexRoute
@@ -59,6 +66,7 @@ export interface FileRoutesByTo {
   "/": typeof IndexRoute
   "/approvals": typeof ApprovalsRoute
   "/ask": typeof AskRoute
+  "/knowledge": typeof KnowledgeRoute
   "/tickets/$ticketId": typeof TicketsTicketIdRoute
   "/tickets": typeof TicketsIndexRoute
 }
@@ -67,6 +75,7 @@ export interface FileRoutesById {
   "/": typeof IndexRoute
   "/approvals": typeof ApprovalsRoute
   "/ask": typeof AskRoute
+  "/knowledge": typeof KnowledgeRoute
   "/tickets": typeof TicketsRouteWithChildren
   "/tickets/$ticketId": typeof TicketsTicketIdRoute
   "/tickets/": typeof TicketsIndexRoute
@@ -77,16 +86,24 @@ export interface FileRouteTypes {
     | "/"
     | "/approvals"
     | "/ask"
+    | "/knowledge"
     | "/tickets"
     | "/tickets/$ticketId"
     | "/tickets/"
   fileRoutesByTo: FileRoutesByTo
-  to: "/" | "/approvals" | "/ask" | "/tickets/$ticketId" | "/tickets"
+  to:
+    | "/"
+    | "/approvals"
+    | "/ask"
+    | "/knowledge"
+    | "/tickets/$ticketId"
+    | "/tickets"
   id:
     | "__root__"
     | "/"
     | "/approvals"
     | "/ask"
+    | "/knowledge"
     | "/tickets"
     | "/tickets/$ticketId"
     | "/tickets/"
@@ -96,6 +113,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ApprovalsRoute: typeof ApprovalsRoute
   AskRoute: typeof AskRoute
+  KnowledgeRoute: typeof KnowledgeRoute
   TicketsRoute: typeof TicketsRouteWithChildren
 }
 
@@ -120,6 +138,13 @@ declare module "@tanstack/react-router" {
       path: "/ask"
       fullPath: "/ask"
       preLoaderRoute: typeof AskRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/knowledge": {
+      id: "/knowledge"
+      path: "/knowledge"
+      fullPath: "/knowledge"
+      preLoaderRoute: typeof KnowledgeRouteImport
       parentRoute: typeof rootRouteImport
     }
     "/tickets": {
@@ -163,6 +188,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ApprovalsRoute: ApprovalsRoute,
   AskRoute: AskRoute,
+  KnowledgeRoute: KnowledgeRoute,
   TicketsRoute: TicketsRouteWithChildren,
 }
 export const routeTree = rootRouteImport

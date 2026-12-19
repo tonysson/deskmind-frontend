@@ -3,6 +3,7 @@ import { createRootRouteWithContext, Link, Outlet } from "@tanstack/react-router
 import { ThemeSelect } from "../components/ThemeSelect";
 import { useApprovals } from "../features/approvals/use-approvals";
 import { AskSessionProvider } from "../features/ask/AskSessionProvider";
+import { useMe } from "../features/me/use-me";
 import styles from "../styles/shell.module.scss";
 
 // Ce que chaque route reçoit dans son contexte (fourni par createRouter dans router.ts).
@@ -17,9 +18,12 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 
 // Le SHELL : ce qui ne change jamais d'une page à l'autre. <Outlet /> = « ici, la page de l'URL actuelle ».
 function Shell() {
-  // Le compteur de l'onglet : les demandes que JE peux trancher (même clé que la file : un seul appel réseau).
+  // Le compteur de l'onglet : les demandes que JE peux trancher (même clé que la page 1 de la file : un seul appel).
+  // 5.2d-2 : compté par le SERVEUR sur tout le tenant — compter les canDecide de la page n'en verrait que 10.
   const pending = useApprovals({ status: "pending" });
-  const toDecide = pending.data?.filter((a) => a.canDecide).length ?? 0;
+  const toDecide = pending.data?.counts.toDecide ?? 0;
+  // 5.2a : l'onglet admin n'apparaît que si le SERVEUR dit qu'on a le droit (GET /me).
+  const canManageKnowledge = useMe().data?.permissions.manageKnowledge ?? false;
 
   return (
     <div className={styles.layout}>
@@ -40,6 +44,11 @@ function Shell() {
           <Link to="/approvals" activeProps={{ className: styles.active }}>
             Validations{toDecide > 0 && <span className={styles.count}>{toDecide}</span>}
           </Link>
+          {canManageKnowledge && (
+            <Link to="/knowledge" activeProps={{ className: styles.active }}>
+              Base de connaissances
+            </Link>
+          )}
         </nav>
         <ThemeSelect />
       </header>

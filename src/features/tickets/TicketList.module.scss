@@ -102,3 +102,9 @@
 .info {
   color: $color-muted;
 }
+// 5.2d-3 : « Charger plus », sous la liste, sur toute la largeur.
+.loadMore {
+  width: 100%;
+  margin-top: $space-sm;
+  font-size: 0.9rem;
+}

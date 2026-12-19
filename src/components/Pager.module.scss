@@ -1,0 +1,46 @@
+@use "../styles/variables" as *;
+
+// 5.2d-2 : sorti de Knowledge.module.scss, partagé par toutes les listes paginées.
+.pagerFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-md;
+  padding: 14px 20px;
+  border-top: 1px solid $color-border;
+  color: $color-muted;
+  background: color-mix(in srgb, #{$color-surface-sunken} 40%, #{$color-surface});
+
+  p {
+    margin: 0;
+  }
+
+  b {
+    color: $color-text;
+  }
+}
+
+.pager {
+  display: flex;
+  gap: $space-sm;
+}
+
+.pageButton {
+  padding: 8px 18px;
+  border: 1px solid $color-border;
+  border-radius: $radius;
+  font-weight: 500;
+  color: $color-text;
+  text-decoration: none;
+  background: $color-surface;
+
+  &:hover {
+    border-color: $color-muted;
+  }
+}
+
+.disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}

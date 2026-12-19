@@ -154,3 +154,20 @@
 .error {
   color: $color-danger;
 }
+
+// 5.2d-2 : le pied de pagination, dans une carte comme le reste de la page.
+.pagerCard {
+  margin-top: $space-md;
+  overflow: hidden;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  background: $color-surface;
+
+  footer {
+    border-top: 0;
+  }
+
+  &:empty {
+    display: none;
+  }
+}

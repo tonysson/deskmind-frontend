@@ -6,16 +6,20 @@ import styles from "./TicketList.module.scss";
 
 // Plus de props selectedId / onSelect : le ticket choisi, c'est l'URL.
 export function TicketList() {
-  const { data: tickets, isPending, isError, error, refetch, isFetching } = useTickets();
+  const { data, isPending, isError, error, refetch, isFetching, hasNextPage, fetchNextPage, isFetchingNextPage } = useTickets();
 
   if (isPending) return <p className={styles.info}>Chargement des tickets…</p>;
   if (isError) return <ErrorPanel error={error} onRetry={() => refetch()} />;
+
+  // 5.2d-3 : les pages chargées, mises bout à bout. Le total vient du serveur (pas tickets.length).
+  const tickets = data.pages.flatMap((page) => page.items);
+  const total = data.pages[0]?.total ?? 0;
 
   return (
     <div>
       <div className={styles.header}>
         <h2>
-          Tickets <span className={styles.count}>{tickets.length}</span>
+          Tickets <span className={styles.count}>{total}</span>
         </h2>
         {/* Un bouton « texte » : action secondaire, elle ne doit pas attirer l'œil. */}
         <button className={styles.refresh} onClick={() => refetch()} disabled={isFetching}>
@@ -43,6 +47,12 @@ export function TicketList() {
           </li>
         ))}
       </ul>
+      {/* Le bouton n'existe que s'il reste des tickets à charger. */}
+      {hasNextPage && (
+        <button className={styles.loadMore} onClick={() => fetchNextPage()} disabled={isFetchingNextPage}>
+          {isFetchingNextPage ? "Chargement…" : `Charger plus (${tickets.length} sur ${total})`}
+        </button>
+      )}
     </div>
   );
 }

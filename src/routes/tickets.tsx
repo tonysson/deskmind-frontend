@@ -8,7 +8,7 @@ export const Route = createFileRoute("/tickets")({
   // Démarre le chargement de la liste dès que la navigation commence (ou dès le survol du lien).
   // Pas de await : la liste a son propre « Chargement… », inutile de bloquer toute la page pour elle.
   loader: ({ context: { queryClient } }) => {
-    void queryClient.prefetchQuery(ticketsQuery());
+       void queryClient.prefetchInfiniteQuery(ticketsQuery()); // 5.2d-3 : liste paginée → prefetchInfiniteQuery
   },
   component: TicketsLayout,
 });

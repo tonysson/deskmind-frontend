@@ -11,3 +11,10 @@ export interface Ticket {
   priority: TicketPriority | null;
   createdAt: string;
 }
+
+// 5.2d-3 : la réponse de GET /tickets, une page à la fois.
+export interface TicketPage {
+  items: Ticket[];
+  nextCursor: string | null; // null = plus rien à charger
+  total: number;
+}

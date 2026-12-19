@@ -6,21 +6,22 @@ import styles from "../styles/shell.module.scss";
 
 export const Route = createFileRoute("/approvals")({
   // Le schéma zod est passé tel quel (Standard Schema, comme pour TanStack Form).
-  // Résultat : Route.useSearch() renvoie { status } TYPÉ et VALIDE, jamais une chaîne brute.
+  // Résultat : Route.useSearch() renvoie { status, after?, before? } TYPÉ et VALIDE, jamais une chaîne brute.
   validateSearch: approvalsSearchSchema,
   // Le loader ne voit pas l'URL : on lui dit de quoi il dépend. Changer de filtre relance le loader.
-  loaderDeps: ({ search }) => ({ status: search.status }),
+  // 5.2d-2 : la page (after / before) en fait partie.
+  loaderDeps: ({ search }) => search,
   loader: ({ context: { queryClient }, deps }) => {
-    void queryClient.prefetchQuery(approvalsQuery({ status: deps.status }));
+    void queryClient.prefetchQuery(approvalsQuery(deps));
   },
   component: ApprovalsRoute,
 });
 
 function ApprovalsRoute() {
-  const { status } = Route.useSearch();
+  const search = Route.useSearch();
   return (
     <main className={`${styles.content} ${styles.full} ${styles.narrow}`}>
-      <ApprovalsPanel status={status} />
+      <ApprovalsPanel search={search} />
     </main>
   );
 }

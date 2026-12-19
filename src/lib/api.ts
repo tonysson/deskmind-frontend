@@ -63,3 +63,15 @@ export async function apiPost<T>(path: string, body: unknown = {}): Promise<T> {
   });
   return (await response.json()) as T;
 }
+
+// 5.2b : un envoi de FICHIER (formulaire multipart). On ne pose PAS Content-Type : le navigateur l'écrit
+// lui-même avec la « boundary » (le séparateur entre les parties). L'écrire à la main casse l'envoi.
+export async function apiPostForm<T>(path: string, form: FormData): Promise<T> {
+  const response = await apiFetch(path, { method: "POST", body: form });
+  return (await response.json()) as T;
+}
+
+// 5.2c : une suppression. Réponse attendue : 204 (aucun corps), donc rien à lire.
+export async function apiDelete(path: string): Promise<void> {
+  await apiFetch(path, { method: "DELETE" });
+}

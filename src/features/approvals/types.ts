@@ -27,4 +27,15 @@ export interface Approval {
   canDecide: boolean; // calculé par le SERVEUR pour l'utilisateur du jeton : sert à l'affichage seulement
 }
 
-export type ApprovalFilter = { status?: ApprovalStatus; ticketId?: string };
+// 5.2d-2 : la liste est paginée. after / before = le curseur (opaque) de la page voulue.
+export type ApprovalFilter = { status?: ApprovalStatus; ticketId?: string; after?: string; before?: string };
+
+// La réponse de GET /approvals : une page + sa position + le compteur de l'onglet (sur TOUT le tenant).
+export interface ApprovalPage {
+  items: Approval[];
+  nextCursor: string | null;
+  prevCursor: string | null;
+  total: number;
+  offset: number;
+  counts: { toDecide: number };
+}

@@ -1,0 +1,69 @@
+import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
+import { Plus } from "lucide-react";
+import { DocumentDropZone } from "../features/knowledge/DocumentDropZone";
+import { DocumentList } from "../features/knowledge/DocumentList";
+import { knowledgeSearchSchema } from "../features/knowledge/knowledge-search";
+import { useDocumentUpload } from "../features/knowledge/use-document-upload";
+import { documentsQuery } from "../features/knowledge/use-documents";
+import { meQuery, useMe } from "../features/me/use-me";
+import styles from "../styles/shell.module.scss";
+import k from "../features/knowledge/Knowledge.module.scss";
+
+export const Route = createFileRoute("/knowledge")({
+  // ?filter=&q=&after=|before= validés par zod (Standard Schema), comme /approvals?status=.
+  validateSearch: knowledgeSearchSchema,
+  // Les valeurs par défaut n'encombrent pas l'URL : /knowledge plutôt que /knowledge?filter=all&q=
+  search: { middlewares: [stripSearchParams({ filter: "all", q: "" })] },
+  loaderDeps: ({ search }) => search,
+  loader: async ({ context: { queryClient }, deps }) => {
+    // On attend /me (déjà en cache : le shell l'a demandé) pour ne pas appeler la liste si on n'est pas admin.
+    const me = await queryClient.ensureQueryData(meQuery);
+    if (me.permissions.manageKnowledge) void queryClient.prefetchQuery(documentsQuery(deps));
+  },
+  component: KnowledgeRoute,
+});
+
+function KnowledgeRoute() {
+  const { data: me } = useMe();
+  const search = Route.useSearch();
+  return (
+    <main className={`${styles.content} ${styles.full} ${k.page}`}>
+      {/* Cacher l'onglet ne protège rien : si on tape l'URL, on le dit clairement (et l'API renverrait 403). */}
+      {me?.permissions.manageKnowledge ? (
+        <KnowledgeAdmin tenantId={me.tenantId} search={search} />
+      ) : (
+        <>
+          <PageTitle />
+          <p className={k.muted}>Réservé aux admins de la base de connaissances.</p>
+        </>
+      )}
+    </main>
+  );
+}
+
+function PageTitle({ tenantId }: { tenantId?: string }) {
+  return (
+    <div>
+      {tenantId && <p className={k.eyebrow}>Tenant · {tenantId}</p>}
+      <h1>Base de connaissances</h1>
+      <p className={k.muted}>Les documents de ton tenant, leur indexation et leur relecture.</p>
+    </div>
+  );
+}
+
+// L'écran admin : un seul useDocumentUpload, partagé par le bouton de l'en-tête et la zone de dépôt.
+function KnowledgeAdmin({ tenantId, search }: { tenantId: string; search: ReturnType<typeof Route.useSearch> }) {
+  const upload = useDocumentUpload();
+  return (
+    <>
+      <div className={k.toolbar}>
+        <PageTitle tenantId={tenantId} />
+        <button type="button" className={k.importButton} onClick={upload.open}>
+          <Plus size={18} aria-hidden="true" /> Importer des fichiers
+        </button>
+      </div>
+      <DocumentDropZone upload={upload} />
+      <DocumentList search={search} />
+    </>
+  );
+}
