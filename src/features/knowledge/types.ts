@@ -4,6 +4,19 @@ export type DocumentOrigin = "repository" | "upload";
 // repository = vient du dépôt Git (relu en revue de code) ; pending_review = importé, pas encore publié.
 export type Publication = "repository" | "pending_review" | "published";
 
+// 5.4b-2 : ce qu'a fait le DERNIER passage du worker (enregistré avec le document).
+export interface IndexRun {
+  added: number; // chunks nouveaux : embeddings payés
+  updated: number; // chunks modifiés : embeddings payés à nouveau
+  relabeled?: number; // 5.4b-3 : seule l'étiquette (audience, trust) a changé : vecteur gardé, 0 token
+  unchanged: number; // chunks identiques : rien payé
+  deleted: number;
+  tokens: number;
+  costUsd: number | null; // null = prix inconnu pour ce modèle
+  durationMs: number;
+  embeddingModel: string;
+}
+
 export interface KnowledgeDocument {
   id: string; // « factura/plans-et-tarifs »
   tenantId: string;
@@ -20,6 +33,9 @@ export interface KnowledgeDocument {
   indexedAt: string | null;
   publication: Publication;
   canPublish: boolean; // calculé par le SERVEUR pour l'utilisateur du jeton (4 yeux) : affichage seulement
+  indexReport: IndexRun | null; // 5.4b-2 : null tant que le worker n'est jamais passé
+  embeddingTokensTotal: number; // 5.4b-2 : cumul de tous les passages depuis l'import
+  embeddingCostUsdTotal: number;
 }
 
 // 5.2d / 5.2e : les filtres de la liste (appliqués par le SERVEUR) et la forme d'une page.
@@ -51,4 +67,23 @@ export function isInProgress(doc: KnowledgeDocument): boolean {
 export interface SubmitResult {
   document: KnowledgeDocument;
   queued: boolean; // false = le même fichier (même empreinte) était déjà là : rien à réindexer
+}
+
+// 5.3c-2 : qui peut lire un document importé (choisi par l'admin pour un PDF).
+export type Audience = "public" | "internal";
+
+// 5.4a / 5.4b : un chunk vu par l'explorateur. Exactement le texte que le modèle lira, une fois publié.
+export interface ChunkView {
+  id: string; // « factura/pdf/grille-tarifaire-2026#2 »
+  position: number; // sa place dans le document : 0, 1, 2…
+  section: string; // le chemin des titres : « Grille tarifaire Factura 2026 > 2. Options »
+  text: string; // du Markdown (tableaux compris)
+  audience: Audience;
+  trust: "trusted" | "untrusted";
+}
+
+export interface ChunkPage {
+  items: ChunkView[];
+  nextCursor: string | null; // null = dernier chunk atteint
+  total: number;
 }

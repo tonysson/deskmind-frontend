@@ -1,34 +1,29 @@
+import { Link } from "@tanstack/react-router";
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { describeError } from "../../lib/describe-error";
+import { publishHint } from "./format";
 import type { KnowledgeDocument } from "./types";
-import { useDeleteDocument, usePublishDocument } from "./use-document-actions";
+import { useDeleteDocument } from "./use-document-actions";
 import styles from "./Knowledge.module.scss";
-
-// Pourquoi on ne peut pas (encore) publier : on le DIT au lieu de cacher le bouton sans explication.
-function publishHint(doc: KnowledgeDocument): string | null {
-  if (doc.publication !== "pending_review" || doc.canPublish) return null;
-  if (doc.status !== "indexed") return "Publiable une fois indexé";
-  return "Un autre admin doit le publier"; // tu l'as importé toi-même : les 4 yeux
-}
 
 // 5.2c : les actions d'une ligne. canPublish vient du SERVEUR : le cacher ne protège rien,
 // l'API revérifie tout au clic (rôle, 4 yeux, statut, version). 5.2e : la poubelle de la maquette.
+// 5.4b : Publier a déménagé dans l'explorateur de chunks. Ici, un LIEN y mène : on ne publie qu'après avoir relu.
 export function DocumentActions({ doc }: { doc: KnowledgeDocument }) {
-  const publish = usePublishDocument();
   const remove = useDeleteDocument();
   // Suppression en DEUX clics : le 1er arme, le 2e confirme. Pas de window.confirm() (bloquant, non stylable).
   const [confirming, setConfirming] = useState(false);
-  const busy = publish.isPending || remove.isPending;
+  const busy = remove.isPending;
   const hint = publishHint(doc);
-  const error = publish.error ?? remove.error;
+  const error = remove.error;
 
   return (
     <div className={styles.actions}>
       {doc.canPublish && (
-        <button type="button" className="button-primary" disabled={busy} onClick={() => publish.mutate(doc.id)}>
-          {publish.isPending ? "Publication…" : "Publier"}
-        </button>
+        <Link to="/knowledge/$documentId" params={{ documentId: doc.id }} className={`button-primary ${styles.reviewLink}`}>
+          Relire et publier
+        </Link>
       )}
       {hint && <span className={styles.hint}>{hint}</span>}
 
@@ -57,7 +52,7 @@ export function DocumentActions({ doc }: { doc: KnowledgeDocument }) {
         </button>
       )}
 
-      {/* 403 (4 yeux), 409 (déjà publié, réimporté entre-temps) : la phrase vient du serveur. */}
+      {/* La suppression a échoué (404 : déjà supprimé ailleurs…) : la phrase vient du serveur. */}
       {error && (
         <p className={styles.error} role="alert">
           {describeError(error).detail}

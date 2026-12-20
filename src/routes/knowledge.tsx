@@ -1,5 +1,5 @@
-import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
-import { Plus } from "lucide-react";
+import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
+import { FlaskConical, Plus } from "lucide-react";
 import { DocumentDropZone } from "../features/knowledge/DocumentDropZone";
 import { DocumentList } from "../features/knowledge/DocumentList";
 import { knowledgeSearchSchema } from "../features/knowledge/knowledge-search";
@@ -58,9 +58,15 @@ function KnowledgeAdmin({ tenantId, search }: { tenantId: string; search: Return
     <>
       <div className={k.toolbar}>
         <PageTitle tenantId={tenantId} />
-        <button type="button" className={k.importButton} onClick={upload.open}>
-          <Plus size={18} aria-hidden="true" /> Importer des fichiers
-        </button>
+        <div className={k.toolbarActions}>
+          {/* 5.4c-2 : tester la recherche sur les documents publiés. */}
+          <Link to="/knowledge/sandbox" className={k.sandboxLink}>
+            <FlaskConical size={18} aria-hidden="true" /> Bac à sable
+          </Link>
+          <button type="button" className={k.importButton} onClick={upload.open}>
+            <Plus size={18} aria-hidden="true" /> Importer des fichiers
+          </button>
+        </div>
       </div>
       <DocumentDropZone upload={upload} />
       <DocumentList search={search} />

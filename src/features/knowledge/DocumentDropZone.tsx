@@ -1,4 +1,5 @@
 import { Upload } from "lucide-react";
+import type { Audience } from "./types";
 import type { DocumentUpload, UploadState } from "./use-document-upload";
 import { MAX_FILES_PER_DROP } from "./upload-rules";
 import styles from "./Knowledge.module.scss";
@@ -21,7 +22,7 @@ const STATE_CLASS: Record<UploadState, string> = {
 // 5.2b : la zone de dépôt. 5.2e : purement visuelle, la logique vient de useDocumentUpload (partagée avec
 // le bouton de l'en-tête). On peut glisser des fichiers dessus, ou cliquer sur le lien.
 export function DocumentDropZone({ upload }: { upload: DocumentUpload }) {
-  const { getRootProps, getInputProps, isDragActive, isDragReject, open, lines, clearLines, sending } = upload;
+  const { getRootProps, getInputProps, isDragActive, isDragReject, open, lines, clearLines, sending, audience, setAudience } = upload;
   const zoneClass = [styles.dropzone, isDragActive && styles.dragging, isDragReject && styles.dragReject].filter(Boolean).join(" ");
 
   return (
@@ -32,7 +33,7 @@ export function DocumentDropZone({ upload }: { upload: DocumentUpload }) {
           <Upload size={22} />
         </span>
         <div className={styles.dropText}>
-          <p className={styles.dropTitle}>{isDragActive ? "Lâche les fichiers ici" : "Glisse tes fichiers Markdown ici"}</p>
+          <p className={styles.dropTitle}>{isDragActive ? "Lâche les fichiers ici" : "Glisse tes fichiers Markdown ou PDF ici"}</p>
           <p className={styles.muted}>
             ou{" "}
             {/* Un vrai BOUTON (stylé en lien) : il est atteignable au clavier et annoncé comme un bouton. */}
@@ -43,11 +44,20 @@ export function DocumentDropZone({ upload }: { upload: DocumentUpload }) {
           </p>
         </div>
         <ul className={styles.chips} aria-label="Règles d'import">
-          <li>.md uniquement</li>
-          <li>2 Mo max</li>
+          <li>.md ou .pdf</li>
+          <li>10 Mo max</li>
           <li>{MAX_FILES_PER_DROP} fichiers max</li>
         </ul>
       </div>
+
+      {/* 5.3c-2 : un PDF n'a pas d'en-tête qui dit qui peut le lire. C'est l'admin qui choisit, ici. */}
+      <label className={styles.audience}>
+        Les PDF importés seront visibles par
+        <select value={audience} onChange={(e) => setAudience(e.target.value as Audience)}>
+          <option value="internal">les agents du support seulement</option>
+          <option value="public">les agents et les clients</option>
+        </select>
+      </label>
 
       {lines.length > 0 && (
         // aria-live : chaque changement d'état (Envoi… → Reçu) est annoncé aux lecteurs d'écran.

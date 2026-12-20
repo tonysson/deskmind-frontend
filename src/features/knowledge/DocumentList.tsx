@@ -32,7 +32,10 @@ function DocumentRow({ doc }: { doc: KnowledgeDocument }) {
             <FileText size={18} />
           </span>
           <span>
-            <span className={styles.filename}>{doc.filename}</span>
+            {/* 5.4b : le nom ouvre l'explorateur de chunks (ce que le modèle lira). */}
+            <Link to="/knowledge/$documentId" params={{ documentId: doc.id }} className={styles.filename}>
+              {doc.filename}
+            </Link>
             <span className={styles.id}>{doc.id}</span>
           </span>
         </div>

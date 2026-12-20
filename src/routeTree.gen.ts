@@ -14,6 +14,8 @@ import { Route as ApprovalsRouteImport } from "./routes/approvals"
 import { Route as AskRouteImport } from "./routes/ask"
 import { Route as KnowledgeRouteImport } from "./routes/knowledge"
 import { Route as TicketsRouteImport } from "./routes/tickets"
+import { Route as KnowledgeDocumentIdRouteImport } from "./routes/knowledge_.$documentId"
+import { Route as KnowledgeSandboxRouteImport } from "./routes/knowledge_.sandbox"
 import { Route as TicketsIndexRouteImport } from "./routes/tickets.index"
 import { Route as TicketsTicketIdRouteImport } from "./routes/tickets.$ticketId"
 
@@ -42,6 +44,16 @@ const TicketsRoute = TicketsRouteImport.update({
   path: "/tickets",
   getParentRoute: () => rootRouteImport,
 } as any)
+const KnowledgeDocumentIdRoute = KnowledgeDocumentIdRouteImport.update({
+  id: "/knowledge_/$documentId",
+  path: "/knowledge/$documentId",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KnowledgeSandboxRoute = KnowledgeSandboxRouteImport.update({
+  id: "/knowledge_/sandbox",
+  path: "/knowledge/sandbox",
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TicketsIndexRoute = TicketsIndexRouteImport.update({
   id: "/",
   path: "/",
@@ -59,6 +71,8 @@ export interface FileRoutesByFullPath {
   "/ask": typeof AskRoute
   "/knowledge": typeof KnowledgeRoute
   "/tickets": typeof TicketsRouteWithChildren
+  "/knowledge/$documentId": typeof KnowledgeDocumentIdRoute
+  "/knowledge/sandbox": typeof KnowledgeSandboxRoute
   "/tickets/$ticketId": typeof TicketsTicketIdRoute
   "/tickets/": typeof TicketsIndexRoute
 }
@@ -67,6 +81,8 @@ export interface FileRoutesByTo {
   "/approvals": typeof ApprovalsRoute
   "/ask": typeof AskRoute
   "/knowledge": typeof KnowledgeRoute
+  "/knowledge/$documentId": typeof KnowledgeDocumentIdRoute
+  "/knowledge/sandbox": typeof KnowledgeSandboxRoute
   "/tickets/$ticketId": typeof TicketsTicketIdRoute
   "/tickets": typeof TicketsIndexRoute
 }
@@ -77,6 +93,8 @@ export interface FileRoutesById {
   "/ask": typeof AskRoute
   "/knowledge": typeof KnowledgeRoute
   "/tickets": typeof TicketsRouteWithChildren
+  "/knowledge_/$documentId": typeof KnowledgeDocumentIdRoute
+  "/knowledge_/sandbox": typeof KnowledgeSandboxRoute
   "/tickets/$ticketId": typeof TicketsTicketIdRoute
   "/tickets/": typeof TicketsIndexRoute
 }
@@ -88,6 +106,8 @@ export interface FileRouteTypes {
     | "/ask"
     | "/knowledge"
     | "/tickets"
+    | "/knowledge/$documentId"
+    | "/knowledge/sandbox"
     | "/tickets/$ticketId"
     | "/tickets/"
   fileRoutesByTo: FileRoutesByTo
@@ -96,6 +116,8 @@ export interface FileRouteTypes {
     | "/approvals"
     | "/ask"
     | "/knowledge"
+    | "/knowledge/$documentId"
+    | "/knowledge/sandbox"
     | "/tickets/$ticketId"
     | "/tickets"
   id:
@@ -105,6 +127,8 @@ export interface FileRouteTypes {
     | "/ask"
     | "/knowledge"
     | "/tickets"
+    | "/knowledge_/$documentId"
+    | "/knowledge_/sandbox"
     | "/tickets/$ticketId"
     | "/tickets/"
   fileRoutesById: FileRoutesById
@@ -115,6 +139,8 @@ export interface RootRouteChildren {
   AskRoute: typeof AskRoute
   KnowledgeRoute: typeof KnowledgeRoute
   TicketsRoute: typeof TicketsRouteWithChildren
+  KnowledgeDocumentIdRoute: typeof KnowledgeDocumentIdRoute
+  KnowledgeSandboxRoute: typeof KnowledgeSandboxRoute
 }
 
 declare module "@tanstack/react-router" {
@@ -154,6 +180,20 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof TicketsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    "/knowledge_/$documentId": {
+      id: "/knowledge_/$documentId"
+      path: "/knowledge/$documentId"
+      fullPath: "/knowledge/$documentId"
+      preLoaderRoute: typeof KnowledgeDocumentIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/knowledge_/sandbox": {
+      id: "/knowledge_/sandbox"
+      path: "/knowledge/sandbox"
+      fullPath: "/knowledge/sandbox"
+      preLoaderRoute: typeof KnowledgeSandboxRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     "/tickets/": {
       id: "/tickets/"
       path: "/"
@@ -190,6 +230,8 @@ const rootRouteChildren: RootRouteChildren = {
   AskRoute: AskRoute,
   KnowledgeRoute: KnowledgeRoute,
   TicketsRoute: TicketsRouteWithChildren,
+  KnowledgeDocumentIdRoute: KnowledgeDocumentIdRoute,
+  KnowledgeSandboxRoute: KnowledgeSandboxRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

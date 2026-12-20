@@ -62,7 +62,7 @@
   border: 1.5px dashed color-mix(in srgb, #{$color-primary} 45%, #{$color-border});
   border-radius: $radius-lg;
   background: $color-surface;
-  transition: border-color 0.15s, background 0.15s;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s, transform 0.15s;
 
   p {
     margin: 2px 0;
@@ -508,4 +508,500 @@
   color: #fff;
   background: $color-danger;
   border-color: $color-danger;
+}
+
+// 5.3c-2 : le choix de visibilité des PDF, sous la zone de dépôt.
+.audience {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-sm;
+  margin-top: $space-sm;
+  color: $color-muted;
+  font-size: 0.9rem;
+
+  select {
+    font: inherit;
+    padding: 6px 10px;
+    border: 1px solid $color-border;
+    border-radius: $radius;
+    color: $color-text;
+    background: $color-surface;
+  }
+}
+
+// 5.4b : le nom d'un document est un lien vers l'explorateur, discret (couleur du texte, souligné au survol).
+a.filename {
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+// « Relire et publier » : un lien qui a l'allure d'un bouton principal.
+.reviewLink {
+  display: inline-block;
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: $radius;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+// 5.4b : l'explorateur de chunks.
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-xs;
+  margin-bottom: $space-md;
+  color: $color-muted;
+  text-decoration: none;
+  font-size: 0.9rem;
+
+  &:hover {
+    color: $color-text;
+  }
+}
+
+.explorerHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: $space-md;
+  margin-bottom: $space-lg;
+
+  h1 {
+    margin: $space-xs 0;
+    word-break: break-word;
+  }
+}
+
+.explorerBadges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-xs;
+  margin: $space-xs 0;
+}
+
+.explorerBy {
+  margin: 0;
+  font-family: $font-mono;
+  font-size: 0.8rem;
+  color: $color-muted;
+}
+
+.publishPanel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: $space-xs;
+  max-width: 360px;
+}
+
+.chunks {
+  display: flex;
+  flex-direction: column;
+  gap: $space-md;
+  margin: $space-md 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chunk {
+  padding: $space-md $space-lg;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  background: $color-surface;
+  box-shadow: $shadow-card;
+  overflow-x: auto; // un large tableau défile dans sa carte, sans élargir la page
+}
+
+.chunkHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: $space-sm $space-md;
+  padding-bottom: $space-sm;
+  margin-bottom: $space-sm;
+  border-bottom: 1px solid $color-border;
+}
+
+.chunkPosition {
+  font-family: $font-mono;
+  font-weight: 600;
+  color: $color-primary;
+}
+
+.chunkSection {
+  font-weight: 500;
+}
+
+// 5.4b-4 : audience et fiabilité en petites étiquettes, à droite du titre de section.
+.chunkTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-xs;
+  margin-left: auto;
+}
+
+.tag {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-family: $font-mono;
+  font-size: 0.75rem;
+  color: $color-muted;
+  background: $color-surface-sunken;
+  white-space: nowrap;
+}
+
+.tagWarning {
+  color: $color-warning-text;
+  background: $color-warning-soft;
+}
+
+// Une carte longue est repliée : hauteur limitée et texte qui s'efface en bas.
+.chunkFolded {
+  max-height: 11rem;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, #000 60%, transparent);
+}
+
+.chunkFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-sm $space-md;
+  margin-top: $space-sm;
+}
+
+.sizeBar {
+  flex: 0 0 120px;
+  height: 6px;
+  border-radius: 999px;
+  background: $color-surface-sunken;
+  overflow: hidden;
+
+  span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+  }
+}
+
+.sizeOk {
+  background: $color-primary;
+}
+
+.sizeShort {
+  background: $color-warning;
+}
+
+.sizeLong {
+  background: $color-danger;
+}
+
+.sizeLabel {
+  font-family: $font-mono;
+  font-size: 0.75rem;
+  color: $color-muted;
+}
+
+.foldButton {
+  margin-left: auto;
+  padding: 2px 10px;
+  font-size: 0.85rem;
+}
+
+.loadMore {
+  width: 100%;
+  margin-top: $space-md;
+}
+
+// 5.4b-2 : le rapport d'indexation, sous l'en-tête de l'explorateur.
+// 5.4b-4 : des tuiles, en deux groupes (chunks traités / coût).
+.indexReport {
+  margin-bottom: $space-lg;
+  padding: $space-md $space-lg;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  background: $color-surface;
+  box-shadow: $shadow-card;
+}
+
+.reportHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: $space-sm;
+  margin-bottom: $space-md;
+
+  h2 {
+    margin: 0;
+    font-size: 1rem;
+  }
+}
+
+.reportMeta {
+  font-family: $font-mono;
+  font-size: 0.8rem;
+  color: $color-muted;
+}
+
+.reportGroups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-md;
+}
+
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-sm;
+  margin: 0;
+}
+
+.tile {
+  min-width: 96px;
+  padding: $space-sm $space-md;
+  border-radius: $radius;
+  background: $color-surface-sunken;
+
+  dt {
+    font-size: 0.75rem;
+    color: $color-muted;
+  }
+
+  dd {
+    margin: 2px 0 0;
+    font-family: $font-mono;
+    font-size: 1.35rem;
+    font-weight: 600;
+  }
+}
+
+// Un zéro n'est pas une information à mettre en avant : on l'atténue.
+.tileZero dd {
+  color: $color-muted;
+  font-weight: 400;
+}
+
+// On a payé : le coût ressort en couleur primaire.
+.tileCost {
+  background: $color-primary-soft;
+
+  dd {
+    color: $color-primary;
+  }
+}
+
+// Rien payé : en vert, c'est la bonne nouvelle.
+.tileFree {
+  background: $color-success-soft;
+
+  dd {
+    color: $color-success;
+  }
+}
+
+.reportFree {
+  margin: $space-md 0 0;
+  font-size: 0.9rem;
+  color: $color-success;
+}
+
+// Le total à gauche, le modèle d'embedding poussé à droite.
+.reportTotal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: $space-xs $space-md;
+  margin: $space-sm 0 0;
+  padding-top: $space-sm;
+  border-top: 1px solid $color-border;
+  font-size: 0.85rem;
+  color: $color-muted;
+}
+
+.reportModel {
+  font-weight: 600;
+  color: $color-muted;
+}
+
+// 5.4c-2 : le lien « Bac à sable » à côté du bouton d'import.
+.toolbarActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-sm;
+}
+
+.sandboxLink {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-sm;
+  padding: 12px 20px;
+  border: 1px solid $color-border;
+  border-radius: $radius;
+  font-weight: 600;
+  color: $color-text;
+  background: $color-surface;
+  text-decoration: none;
+
+  &:hover {
+    border-color: $color-primary;
+  }
+}
+
+// 5.4c-2 : le bac à sable.
+.sandboxForm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-sm;
+  margin: $space-lg 0 $space-md;
+
+  input,
+  select {
+    font: inherit;
+    padding: 10px 14px;
+    border: 1px solid $color-border;
+    border-radius: $radius;
+    color: $color-text;
+    background: $color-surface;
+
+    &:focus-visible {
+      outline: 2px solid $color-primary;
+      outline-offset: 1px;
+    }
+  }
+
+  input {
+    flex: 1 1 380px;
+  }
+}
+
+.sandboxTiming {
+  margin: 0 0 $space-md;
+  font-family: $font-mono;
+  font-size: 0.8rem;
+  color: $color-muted;
+}
+
+// Trois colonnes côte à côte ; sur un écran étroit, elles s'empilent.
+.sandboxColumns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: $space-md;
+  margin-bottom: $space-md;
+}
+
+.sandboxColumn {
+  padding: $space-md;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  background: $color-surface;
+  box-shadow: $shadow-card;
+
+  header {
+    margin-bottom: $space-sm;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 1.05rem;
+
+    code {
+      font-size: 0.75rem;
+      font-weight: 400;
+      color: $color-muted;
+    }
+  }
+
+  header p {
+    margin: 2px 0 0;
+    font-size: 0.8rem;
+    color: $color-muted;
+  }
+
+  ol {
+    display: flex;
+    flex-direction: column;
+    gap: $space-sm;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+.hit {
+  padding: $space-sm $space-md;
+  border: 1px solid transparent;
+  border-radius: $radius;
+  background: $color-surface-sunken;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+
+// Le même chunk survolé dans une autre colonne : on le voit s'allumer ici.
+// 5.4c-2 (retour de Teyi) : plus visible : cadre épais, fond teinté plus fort, halo, et la carte se soulève.
+.hitHighlighted {
+  border-color: $color-primary;
+  background: color-mix(in srgb, #{$color-primary} 22%, #{$color-surface});
+  box-shadow:
+    0 0 0 2px $color-primary,
+    0 6px 18px color-mix(in srgb, #{$color-primary} 35%, transparent);
+  transform: translateY(-2px);
+}
+
+.hitTop {
+  display: flex;
+  align-items: baseline;
+  gap: $space-sm;
+}
+
+.hitRank {
+  font-family: $font-mono;
+  font-weight: 700;
+  color: $color-primary;
+}
+
+.hitId {
+  overflow: hidden;
+  font-family: $font-mono;
+  font-size: 0.8rem;
+  color: $color-text;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hitScore {
+  margin-left: auto;
+  font-family: $font-mono;
+  font-size: 0.75rem;
+  color: $color-muted;
+}
+
+.hitSection {
+  margin: 4px 0 2px;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.hitExcerpt {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-size: 0.85rem;
+  color: $color-muted;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.hitElsewhere {
+  margin: 4px 0 0;
+  font-family: $font-mono;
+  font-size: 0.72rem;
+  color: $color-primary;
 }
