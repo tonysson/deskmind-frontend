@@ -1,10 +1,22 @@
-import type { DocumentFilter, DocumentStatus, KnowledgeDocument, Publication } from "./types";
+import type { DocumentFilter, DocumentStatus, KnowledgeDocument, PersonalDataKind, Publication } from "./types";
 
 export const STATUS_LABEL: Record<DocumentStatus, string> = {
   queued: "En file",
   processing: "Indexation…",
   indexed: "Indexé",
   failed: "Échec",
+  rejected: "Refusé", // 5.5c
+};
+
+// 5.5c : le nom lisible de chaque type de donnée personnelle (le même que dans import-guard.ts, côté backend).
+export const PERSONAL_DATA_LABEL: Record<PersonalDataKind, string> = {
+  email: "E-mail",
+  phone: "Téléphone",
+  iban: "IBAN",
+  card: "Numéro de carte bancaire",
+  nir: "Numéro de sécurité sociale",
+  api_key: "Clé d'API",
+  password: "Mot de passe",
 };
 
 export const PUBLICATION_LABEL: Record<Publication, string> = {
@@ -25,7 +37,7 @@ export const FILTER_LABEL: Record<DocumentFilter, string> = {
   published: "Publiés",
   repository: "Dépôt Git",
   pending_review: "À relire",
-  failed: "En échec",
+  failed: "En échec", // 5.5c : les documents refusés y sont aussi (le serveur les inclut)
 };
 
 // 5.4b-2 : des montants minuscules (0,0000082 $) : on garde 2 chiffres SIGNIFICATIFS, pas 2 décimales.
@@ -45,10 +57,17 @@ export function chunkSize(length: number): { level: "sizeShort" | "sizeOk" | "si
   return { level: "sizeOk", hint: null };
 }
 
+// 5.5d : la place d'un chunk, lue dans son id (« …#8 » → 8). Le signalement ne donne que l'id.
+export const chunkPositionOf = (chunkId: string) => Number(chunkId.slice(chunkId.lastIndexOf("#") + 1));
+
+// L'ancre d'une carte de chunk, pour y sauter depuis la liste des signalements.
+export const chunkAnchor = (position: number) => `chunk-${position}`;
+
 // Pourquoi on ne peut pas (encore) publier : on le DIT au lieu de cacher le bouton sans explication.
 // 5.4b : sorti de DocumentActions.tsx, car la liste ET l'explorateur s'en servent.
 export function publishHint(doc: KnowledgeDocument): string | null {
   if (doc.publication !== "pending_review" || doc.canPublish) return null;
+  if (doc.status === "rejected") return "Refusé à l'import : ne peut pas être publié"; // 5.5c
   if (doc.status !== "indexed") return "Publiable une fois indexé";
   return "Un autre admin doit le publier"; // tu l'as importé toi-même : les 4 yeux
 }

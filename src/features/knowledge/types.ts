@@ -1,5 +1,6 @@
 // Le contrat de /knowledge/documents, vu du front (recopié du backend : deux projets séparés).
-export type DocumentStatus = "queued" | "processing" | "indexed" | "failed";
+// 5.5c : + rejected = lu, puis refusé par le garde-fou d'import (rien n'est indexé).
+export type DocumentStatus = "queued" | "processing" | "indexed" | "failed" | "rejected";
 export type DocumentOrigin = "repository" | "upload";
 // repository = vient du dépôt Git (relu en revue de code) ; pending_review = importé, pas encore publié.
 export type Publication = "repository" | "pending_review" | "published";
@@ -15,6 +16,50 @@ export interface IndexRun {
   costUsd: number | null; // null = prix inconnu pour ce modèle
   durationMs: number;
   embeddingModel: string;
+  context?: ContextReport; // 5.7e-2 : absent pour un passage d'avant la 5.7e
+}
+
+// 5.7e-2 : les contextes (étiquettes de recherche écrites par le LLM) à ce passage. Recopié du backend.
+export interface ContextReport {
+  generated: number; // écrits par le LLM : payés
+  reused: number; // repris de la base, car ni le document, ni le chunk, ni le prompt n'ont changé : 0 appel
+  failed: boolean; // true = le LLM a échoué : chunks indexés SANS contexte (fail open)
+  error?: string; // la cause de l'échec
+  costUsd: number;
+}
+
+// 5.5c : pourquoi le garde-fou a refusé le document (recopié du backend). Deux formes, selon l'étape.
+export type PersonalDataKind = "email" | "phone" | "iban" | "card" | "nir" | "api_key" | "password";
+export type DocumentRejection =
+  | {
+      stage: "personal_data"; // règles locales, sur TOUT le document
+      reason: string;
+      findings: { kind: PersonalDataKind; count: number; examples: string[] }[]; // examples = valeurs MASQUÉES
+    }
+  | {
+      stage: "classification"; // le LLM, sur le début du document
+      reason: string; // notre phrase, décidée par le code
+      kind: string; // la nature du document selon le LLM
+      modelReason: string; // la justification du LLM, telle quelle
+      supportDocument: boolean;
+      aboutPerson: boolean;
+      suspiciousInstructions: boolean;
+      model: string;
+    };
+
+// 5.5d : la lecture complète par le LLM, en mode signalement (recopié du backend). Elle ne refuse jamais.
+export interface ReviewFlag {
+  chunkId: string; // « factura/test/guide#8 »
+  reason: string; // ce qu'on apprend sur la personne, sans son nom
+}
+export interface DocumentReview {
+  status: "done" | "failed"; // failed = la relecture n'a pas pu se faire
+  flags: ReviewFlag[];
+  windows: number; // nombre d'appels au LLM
+  model: string | null;
+  inputTokens: number;
+  outputTokens: number;
+  costUsd: number | null;
 }
 
 export interface KnowledgeDocument {
@@ -23,7 +68,7 @@ export interface KnowledgeDocument {
   filename: string;
   contentType: string;
   status: DocumentStatus;
-  error: string | null; // message pour l'admin quand status = failed
+  error: string | null; // message pour l'admin quand status = failed (ou rejected : la raison du refus)
   chunkCount: number | null;
   uploadedBy: string;
   origin: DocumentOrigin;
@@ -36,6 +81,8 @@ export interface KnowledgeDocument {
   indexReport: IndexRun | null; // 5.4b-2 : null tant que le worker n'est jamais passé
   embeddingTokensTotal: number; // 5.4b-2 : cumul de tous les passages depuis l'import
   embeddingCostUsdTotal: number;
+  rejection: DocumentRejection | null; // 5.5c : rempli seulement quand status = rejected
+  review: DocumentReview | null; // 5.5d : null = pas relu en entier (document du dépôt, ou pas encore traité)
 }
 
 // 5.2d / 5.2e : les filtres de la liste (appliqués par le SERVEUR) et la forme d'une page.
@@ -80,6 +127,7 @@ export interface ChunkView {
   text: string; // du Markdown (tableaux compris)
   audience: Audience;
   trust: "trusted" | "untrusted";
+  context: string | null; // 5.7e-2 : l'étiquette de recherche écrite par le LLM ; null = pas (encore) de contexte
 }
 
 export interface ChunkPage {

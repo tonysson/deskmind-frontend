@@ -42,12 +42,13 @@ function DocumentRow({ doc }: { doc: KnowledgeDocument }) {
       </th>
       <td>
         <span className={`${styles.badge} ${styles.dot} ${styles[doc.status]}`}>{STATUS_LABEL[doc.status]}</span>
-        {doc.status === "failed" && doc.error && <p className={styles.error}>{doc.error}</p>}
+        {(doc.status === "failed" || doc.status === "rejected") && doc.error && <p className={styles.error}>{doc.error}</p>}
       </td>
       <td className={styles.number}>{doc.chunkCount ?? "–"}</td>
       <td>
         <PublicationBadge doc={doc} />
         {doc.publishedBy && <span className={styles.by}>par {doc.publishedBy}</span>}
+        {doc.review && doc.review.flags.length > 0 && <span className={styles.reviewCount}>{doc.review.flags.length} à vérifier</span>}
       </td>
       <td>
         <span className={styles.date}>{formatDateTime(doc.updatedAt)}</span>

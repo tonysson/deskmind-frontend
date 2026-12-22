@@ -439,6 +439,12 @@
   background: color-mix(in srgb, #{$color-danger} 12%, transparent);
 }
 
+// 5.5c : « Refusé » est une DÉCISION (le document a été lu), pas une panne : pastille pleine.
+.rejected {
+  color: $color-on-primary;
+  background: $color-danger;
+}
+
 // Fiabilité : « Publié » plein (l'état final, rassurant), « À relire » attire l'œil (une action attend).
 .published {
   color: $color-on-primary;
@@ -1004,4 +1010,225 @@ a.filename {
   font-family: $font-mono;
   font-size: 0.72rem;
   color: $color-primary;
+}
+
+// ---------- 5.5c : raisons du refus (explorateur) ----------
+.rejection {
+  padding: $space-md $space-lg;
+  border: 1px solid color-mix(in srgb, #{$color-danger} 35%, transparent);
+  border-left: 4px solid $color-danger;
+  border-radius: $radius-lg;
+  background: color-mix(in srgb, #{$color-danger} 5%, #{$color-surface});
+  box-shadow: $shadow-card;
+}
+
+.rejectionHeader {
+  display: flex;
+  align-items: center;
+  gap: $space-sm;
+  color: $color-danger;
+
+  h2 {
+    margin: 0;
+    font-size: 1.05rem;
+  }
+}
+
+.rejectionReason {
+  margin: $space-sm 0 $space-md;
+  font-weight: 500;
+}
+
+.rejectionFindings {
+  display: grid;
+  gap: $space-sm;
+  margin: 0 0 $space-md;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-sm;
+  }
+}
+
+.rejectionExamples {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  code {
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-family: $font-mono;
+    font-size: 0.85rem;
+    background: $color-surface-sunken;
+  }
+}
+
+.rejectionFacts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px $space-md;
+  margin: 0 0 $space-md;
+
+  dt {
+    color: $color-muted;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 500;
+  }
+}
+
+.rejectionQuote {
+  margin: 0 0 $space-md;
+  padding: $space-sm $space-md;
+  border-left: 3px solid $color-border;
+  font-style: italic;
+
+  footer {
+    margin-top: 4px;
+    font-size: 0.8rem;
+    font-style: normal;
+    color: $color-muted;
+  }
+}
+
+.rejectionTodo {
+  margin: 0;
+  font-size: 0.9rem;
+  color: $color-muted;
+}
+
+// ---------- 5.5d : relecture complète (passages à vérifier) ----------
+.reviewCount {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: $color-warning-text;
+}
+
+.review {
+  margin-bottom: $space-lg;
+  padding: $space-md $space-lg;
+  border-radius: $radius-lg;
+
+  p {
+    margin: 0;
+  }
+}
+
+.reviewClean {
+  color: $color-success;
+  background: $color-success-soft;
+}
+
+.reviewFailed {
+  color: $color-danger;
+  background: color-mix(in srgb, #{$color-danger} 8%, transparent);
+}
+
+.reviewFlagged {
+  border: 1px solid color-mix(in srgb, #{$color-warning-text} 30%, transparent);
+  border-left: 4px solid $color-warning-text;
+  background: $color-warning-soft;
+}
+
+.reviewHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-sm;
+  color: $color-warning-text;
+
+  h2 {
+    margin: 0;
+    font-size: 1.05rem;
+  }
+}
+
+.reviewCost {
+  margin-left: auto;
+  font-size: 0.82rem;
+  color: $color-muted;
+}
+
+.reviewIntro {
+  margin: $space-sm 0 $space-md !important;
+  font-size: 0.9rem;
+}
+
+.reviewFlags {
+  display: grid;
+  gap: $space-sm;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: baseline;
+    gap: $space-sm;
+  }
+}
+
+.reviewLink {
+  font-family: $font-mono;
+  font-weight: 600;
+  color: $color-warning-text;
+}
+
+.chunkFlagged {
+  border-color: $color-warning-text !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, #{$color-warning-text} 18%, transparent);
+  scroll-margin-top: $space-xl; // le saut d'ancre ne colle pas la carte au bord de l'écran
+}
+
+.tagFlag {
+  color: $color-warning-text;
+  background: $color-warning-soft;
+  font-weight: 600;
+}
+
+.chunkFlagReason {
+  margin: $space-xs 0 $space-sm;
+  font-size: 0.88rem;
+  font-style: italic;
+  color: $color-warning-text;
+}
+
+// 5.7e-2 : le contexte d'un chunk (écrit par le LLM pour la recherche), au-dessus du texte.
+.chunkContext {
+  display: flex;
+  align-items: flex-start;
+  gap: $space-xs;
+  margin: 0 0 $space-sm;
+  padding: $space-xs $space-sm;
+  border-left: 3px solid $color-primary;
+  border-radius: $radius;
+  background: $color-primary-soft;
+  font-size: 0.88rem;
+
+  svg {
+    flex-shrink: 0;
+    margin-top: 3px;
+    color: $color-primary;
+  }
+}
+
+.chunkContextLabel {
+  font-weight: 600;
+  color: $color-primary;
+}
+
+// 5.7e-2 : les contextes ont échoué (fail open) : on le dit, sans bloquer.
+.reportWarning {
+  margin: $space-md 0 0;
+  font-size: 0.9rem;
+  color: $color-warning-text;
 }
