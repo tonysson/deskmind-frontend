@@ -12,6 +12,9 @@ export const router = createRouter({
   // si une donnée est fraîche (staleTime). Un seul cache, une seule règle.
   defaultPreloadStaleTime: 0,
   scrollRestoration: true,
+  // Adresse inconnue → toujours la page « introuvable » de __root. Sans ça (mode "fuzzy", le défaut),
+  // /tickets/12/nimporte-quoi affiche le ticket 12, comme si l'adresse était bonne.
+  notFoundMode: "root",
   // Le filet de sécurité : toute route sans errorComponent à elle affiche celui-ci, à SA place dans la page.
   defaultErrorComponent: RouteError,
 });

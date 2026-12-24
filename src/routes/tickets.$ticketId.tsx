@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { ErrorPanel } from "../components/ErrorPanel";
+import { NotFound } from "../components/NotFound";
 import { AgentAnswerCard } from "../features/agent/AgentAnswerCard";
 import { AgentTrace } from "../features/agent/AgentTrace";
 import { TicketApprovals } from "../features/approvals/TicketApprovals";
@@ -76,13 +77,13 @@ function TicketPage() {
 function TicketNotFound() {
   const { ticketId } = Route.useParams();
   return (
-    <div>
-      <h1>Ticket introuvable</h1>
-      <p className={styles.placeholder}>
-        Le ticket « {ticketId} » n'existe pas, ou il appartient à un autre espace client.
-      </p>
-      <Link to="/tickets">← Retour aux tickets</Link>
-    </div>
+    <NotFound
+      asked={`Ticket #${ticketId}`}
+      title="Je ne trouve pas ce ticket."
+      actions={<Link to="/tickets">Retour aux tickets</Link>}
+    >
+      Il n'existe pas, ou il appartient à un autre espace client. Choisis un ticket dans la liste pour continuer.
+    </NotFound>
   );
 }
 

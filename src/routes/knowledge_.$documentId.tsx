@@ -1,5 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { NotFound } from "../components/NotFound";
 import { ChunkExplorer } from "../features/knowledge/ChunkExplorer";
 import { documentQuery } from "../features/knowledge/use-document-chunks";
 import { ApiError } from "../lib/api";
@@ -20,12 +21,7 @@ export const Route = createFileRoute("/knowledge_/$documentId")({
     }
   },
   pendingComponent: () => <p className={styles.placeholder}>Chargement du document…</p>,
-  notFoundComponent: () => (
-    <main className={`${styles.content} ${styles.full} ${k.page}`}>
-      <p className={k.muted}>Document introuvable (ou réservé aux admins).</p>
-      <Link to="/knowledge">Retour à la base de connaissances</Link>
-    </main>
-  ),
+  notFoundComponent: DocumentNotFound,
   component: DocumentPage,
 });
 
@@ -35,6 +31,26 @@ function DocumentPage() {
   return (
     <main className={`${styles.content} ${styles.full} ${k.page}`}>
       <ChunkExplorer doc={doc} />
+    </main>
+  );
+}
+
+function DocumentNotFound() {
+  const { documentId } = Route.useParams();
+  return (
+    <main className={`${styles.content} ${styles.full}`}>
+      <NotFound
+        asked={documentId}
+        title="Je ne trouve pas ce document."
+        actions={
+          <>
+            <Link to="/knowledge">Retour à la base de connaissances</Link>
+            <Link to="/ask">Poser une question</Link>
+          </>
+        }
+      >
+        Il a peut-être été supprimé, ou il est réservé aux admins.
+      </NotFound>
     </main>
   );
 }

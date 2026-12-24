@@ -1,5 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { createRootRouteWithContext, Link, Outlet } from "@tanstack/react-router";
+import { UnknownAddress } from "../components/NotFound";
 import { ThemeSelect } from "../components/ThemeSelect";
 import { useApprovals } from "../features/approvals/use-approvals";
 import { AskSessionProvider } from "../features/ask/AskSessionProvider";
@@ -13,7 +14,18 @@ export interface RouterContext {
 
 export const Route = createRootRouteWithContext<RouterContext>()({
   component: Shell,
-  notFoundComponent: () => <p className={styles.placeholder}>Cette page n'existe pas.</p>,
+  notFoundComponent: () => (
+    <main className={`${styles.content} ${styles.full}`}>
+      <UnknownAddress
+        actions={
+          <>
+            <Link to="/ask">Poser une question</Link>
+            <Link to="/tickets">Voir les tickets</Link>
+          </>
+        }
+      />
+    </main>
+  ),
 });
 
 // Le SHELL : ce qui ne change jamais d'une page à l'autre. <Outlet /> = « ici, la page de l'URL actuelle ».

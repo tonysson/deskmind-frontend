@@ -1,0 +1,100 @@
+@use "../styles/variables" as *;
+
+.exchange {
+  max-width: 720px;
+  margin: clamp(24px, 10vh, 112px) auto 0;
+}
+
+// La « question » : la même bulle à droite que sur /ask, en mono car c'est une adresse ou un identifiant.
+.asked {
+  width: fit-content;
+  max-width: 80%;
+  margin: 0 0 $space-xl auto;
+  padding: 10px 16px;
+  border-radius: 16px;
+  font-family: $font-mono;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere; // une adresse n'a pas d'espace où couper
+  background: $color-surface-sunken;
+}
+
+.answer {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 16px;
+
+  h1 {
+    margin: 0;
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-weight: 650;
+    line-height: 34px; // aligne la première ligne sur le logo
+    text-wrap: balance;
+  }
+}
+
+// Le logo de la barre du haut, avec sa pastille éteinte : DeskMind n'a rien trouvé.
+.logo {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: $color-feature;
+
+  &::after {
+    content: "";
+    width: 12px;
+    height: 12px;
+    border: 2px solid $color-primary-dot;
+    border-radius: 50%;
+  }
+}
+
+.detail {
+  max-width: 52ch;
+  margin: 12px 0 $space-lg;
+  color: $color-muted;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  a {
+    padding: 8px 16px;
+    border: 1px solid $color-border;
+    border-radius: $radius;
+    font-weight: 500;
+    color: $color-text;
+    text-decoration: none;
+    background: $color-surface;
+    transition: border-color 0.15s, opacity 0.15s;
+
+    &:hover {
+      border-color: $color-muted;
+    }
+  }
+
+  a:first-child {
+    color: $color-on-primary;
+    border-color: $color-primary-fill;
+    background: $color-primary-fill;
+
+    &:hover {
+      opacity: 0.9;
+    }
+  }
+}
+
+// Petit écran : le logo passe au-dessus du texte, qui garde toute la largeur.
+@media (max-width: 560px) {
+  .answer {
+    grid-template-columns: 1fr;
+  }
+
+  .asked {
+    max-width: 100%;
+  }
+}
