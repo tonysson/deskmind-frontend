@@ -1,5 +1,5 @@
 import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
-import { FlaskConical, Plus } from "lucide-react";
+import { FlaskConical, Plus, ThumbsDown } from "lucide-react";
 import { DocumentDropZone } from "../features/knowledge/DocumentDropZone";
 import { DocumentList } from "../features/knowledge/DocumentList";
 import { knowledgeSearchSchema } from "../features/knowledge/knowledge-search";
@@ -59,6 +59,10 @@ function KnowledgeAdmin({ tenantId, search }: { tenantId: string; search: Return
       <div className={k.toolbar}>
         <PageTitle tenantId={tenantId} />
         <div className={k.toolbarActions}>
+          {/* 5.9d-4 : les réponses signalées. C'est ici qu'on corrige les documents, donc ici qu'on lit ce qui ne va pas. */}
+          <Link to="/knowledge/feedback" className={k.sandboxLink}>
+            <ThumbsDown size={18} aria-hidden="true" /> Réponses signalées
+          </Link>
           {/* 5.4c-2 : tester la recherche sur les documents publiés. */}
           <Link to="/knowledge/sandbox" className={k.sandboxLink}>
             <FlaskConical size={18} aria-hidden="true" /> Bac à sable

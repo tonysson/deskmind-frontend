@@ -11,7 +11,16 @@ export function askReducer(view: AskView, event: AskStreamEvent): AskView {
       return { ...view, phase: "writing", text: view.text + event.text };
     case "done":
       // Le done FAIT FOI : on REMPLACE le texte reçu morceau par morceau par le texte final vérifié.
-      return { phase: "done", text: event.answer, answered: event.answered, citations: event.citations, model: event.model };
+      return {
+        phase: "done",
+        text: event.answer,
+        answered: event.answered,
+        citations: event.citations,
+        model: event.model,
+        exchangeId: event.exchangeId,
+        conversationId: event.conversationId,
+        understoodAs: event.understoodAs,
+      };
     case "error":
       return view; // jamais atteint : streamAnswer transforme "error" en exception
   }

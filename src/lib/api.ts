@@ -75,3 +75,8 @@ export async function apiPostForm<T>(path: string, form: FormData): Promise<T> {
 export async function apiDelete(path: string): Promise<void> {
   await apiFetch(path, { method: "DELETE" });
 }
+
+// 5.9d : poser ou remplacer (PUT). Réponse attendue : 204, donc rien à lire.
+export async function apiPut(path: string, body: unknown): Promise<void> {
+  await apiFetch(path, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+}

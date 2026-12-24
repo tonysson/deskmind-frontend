@@ -1,7 +1,7 @@
 import { ErrorPanel } from "../../components/ErrorPanel";
-import { Markdown } from "../../components/Markdown";
-import { linkCitations, shortSection } from "./citations";
-import { SourcePeek } from "./SourcePeek";
+import { AnswerContent } from "./AnswerContent";
+import { AnswerFeedback } from "./AnswerFeedback";
+import { QuestionBubble } from "./QuestionBubble";
 import type { AskRequest } from "./types";
 import { useAskAnswer } from "./use-ask-stream";
 import styles from "./Ask.module.scss";
@@ -10,67 +10,40 @@ const PHASE_LABEL = {
   waiting: "Connexion…",
   searching: "Recherche dans la documentation…",
   thinking: "L'assistant lit les sources…",
-  writing: "L'assistant écrit…",
+  writing: "",
   done: "",
 } as const;
 
 export function AskAnswer({ request }: { request: AskRequest }) {
-  const { data, error, isError, isFetching, stop, refetch } = useAskAnswer(request);
-  const view = data;
-  const streaming = isFetching;
+  const { data: view, error, isError, isFetching: streaming, refetch } = useAskAnswer(request);
+  const phase = PHASE_LABEL[view?.phase ?? "waiting"]; // vide pendant l'écriture : le texte qui avance suffit
 
   return (
-    <article className={styles.card}>
-      <p className={styles.question}>
-        {request.question}
-        {request.scope === "public" && <span className={styles.badge}>sources publiques</span>}
-      </p>
+    <article className={styles.exchange}>
+      <QuestionBubble question={request.question} scope={request.scope} />
 
-      {streaming && (
-        <div className={styles.statusRow}>
-          <span className={styles.status}>{PHASE_LABEL[view?.phase ?? "waiting"]}</span>
-          <button onClick={stop}>■ Stop</button>
-        </div>
+      {/* 5.9b : ce que l'assistant a compris d'une question de suivi. S'il s'est trompé, on le voit tout de suite. */}
+      {view?.understoodAs && <p className={styles.understoodAs}>Compris comme : {view.understoodAs}</p>}
+
+      {streaming && phase && (
+        <p className={styles.phase} role="status">
+          {phase}
+        </p>
       )}
 
       {isError ? (
         // Réessayer = reposer la MÊME question (même requête, même clé de cache).
         <ErrorPanel error={error} onRetry={() => refetch()} />
-      ) : view?.answered === false ? (
-        // « Je ne sais pas » : un état à part entière, pas une erreur.
-        <div className={styles.noAnswer}>
-          <p>{view.text}</p>
-        </div>
       ) : (
-        view?.text && (
-          <div className={styles.answer}>
-            <Markdown
-              text={linkCitations(view.text, view.citations)}
-              renderCitation={(n) => {
-                const citation = view.citations[n - 1];
-                return citation ? <SourcePeek n={n} citation={citation} /> : null;
-              }}
-            />
-          </div>
-        )
+        view && <AnswerContent text={view.text} answered={view.answered} citations={view.citations} />
       )}
 
-      {!streaming && !isError && view && view.phase !== "done" && view.text && <p className={styles.status}>Arrêté avant la fin.</p>}
+      {/* 5.9d : seulement une réponse finie ET rangée en base (sinon, rien à noter). */}
+      {!isError && view?.conversationId && view.exchangeId && (
+        <AnswerFeedback target={{ conversationId: view.conversationId, exchangeId: view.exchangeId }} initial={null} />
+      )}
 
-      {view?.phase === "done" && view.citations.length > 0 && (
-        <p className={styles.sourcesLabel}>Sources</p>
-      )}
-      {view?.phase === "done" && view.citations.length > 0 && (
-        <ol className={styles.sources}>
-          {view.citations.map((c) => (
-            <li key={c.chunkId}>
-              <strong>{c.title}</strong>
-              {shortSection(c) && <span className={styles.section}>{shortSection(c)}</span>}
-            </li>
-          ))}
-        </ol>
-      )}
+      {!streaming && !isError && view?.phase !== "done" && <p className={styles.status}>Réponse arrêtée.</p>}
     </article>
   );
 }
-

@@ -1,104 +1,45 @@
-import { useForm, useStore } from "@tanstack/react-form";
-import { FieldError } from "../../components/FieldError";
+import { useEffect, useRef } from "react";
 import { AskAnswer } from "./AskAnswer";
-import { askFormSchema, QUESTION_MAX, type AskFormInput } from "./ask-schema";
+import { AskComposer } from "./AskComposer";
+import { StoredExchanges } from "./StoredExchanges";
 import { useAskSession } from "./ask-session";
 import styles from "./Ask.module.scss";
 
-const defaultValues: AskFormInput = { question: "", publicOnly: false };
-
+// 5.9c-3 : la colonne de droite, en deux états.
+//  - rien d'ouvert : le titre et le champ, au centre ;
+//  - une conversation : les échanges défilent, le champ reste en bas.
 export function AskPanel() {
-  // L'historique vient du shell (il survit au changement de page) ; le brouillon du formulaire reste local.
-  const { history, ask } = useAskSession();
+  const { history, opened } = useAskSession();
+  const continuing = history.length > 0 || opened !== null;
 
-  const form = useForm({
-    defaultValues,
-    // Le schéma zod est passé TEL QUEL (Standard Schema) : pas d'adaptateur.
-    // onChange : revalide à chaque frappe, pour que l'erreur DISPARAISSE dès que c'est corrigé.
-    validators: { onChange: askFormSchema },
-    onSubmit: ({ value, formApi }) => {
-      // TanStack Form valide, mais nous donne la valeur BRUTE (non nettoyée).
-      // On repasse par zod pour obtenir la sortie : question sans espaces autour.
-      const { question, publicOnly } = askFormSchema.parse(value);
-      ask({ id: crypto.randomUUID(), question, scope: publicOnly ? "public" : "all" });
-      formApi.reset();
-    },
-  });
-
-  // useStore : le composant se réaffiche quand CETTE valeur change (lire form.state ne s'abonne à rien).
-  const submitted = useStore(form.store, (state) => state.submissionAttempts > 0);
+  // Le fil est « column-reverse » (voir .thread) : sa position 0, c'est le BAS. Il y reste collé pendant que la réponse s'écrit.
+  // Si l'agent était remonté lire un vieil échange, poser une question le ramène en bas.
+  const thread = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (thread.current) thread.current.scrollTop = 0;
+  }, [history.length]);
 
   return (
-    <section>
-      <h1 className={styles.title}>Poser une question</h1>
-      <p className={styles.lead}>Réponses tirées de la documentation, avec leurs sources.</p>
-      <form
-        className={styles.form}
-        noValidate // nos messages, pas les bulles du navigateur
-        onSubmit={(e) => {
-          e.preventDefault();
-          void form.handleSubmit();
-        }}
-      >
-        <form.Field name="question">
-          {(field) => {
-            // On ne crie pas pendant la frappe : l'erreur s'affiche après la sortie du champ ou un envoi.
-            const show = field.state.meta.isBlurred || submitted;
-            const invalid = show && !field.state.meta.isValid;
-            return (
-              <>
-                <label htmlFor={field.name} className="visually-hidden">
-                  Ta question
-                </label>
-                <textarea
-                  id={field.name}
-                  name={field.name}
-                  value={field.state.value}
-                  onChange={(e) => field.handleChange(e.target.value)}
-                  onBlur={field.handleBlur}
-                  onKeyDown={(e) => {
-                    // Entrée envoie, Maj+Entrée va à la ligne (comme dans une messagerie).
-                    if (e.key === "Enter" && !e.shiftKey) {
-                      e.preventDefault();
-                      void form.handleSubmit();
-                    }
-                  }}
-                  aria-invalid={invalid}
-                  aria-describedby={`${field.name}-error ${field.name}-count`}
-                  placeholder="Pose une question sur la documentation… (Entrée pour envoyer)"
-                  rows={3}
-                />
-                <div className={styles.fieldInfo}>
-                  <FieldError id={`${field.name}-error`} errors={field.state.meta.errors} show={show} />
-                  <span id={`${field.name}-count`} className={styles.counter}>
-                    {field.state.value.length} / {QUESTION_MAX}
-                  </span>
-                </div>
-              </>
-            );
-          }}
-        </form.Field>
-
-        <div className={styles.formRow}>
-          <form.Field name="publicOnly">
-            {(field) => (
-              <label>
-                <input type="checkbox" checked={field.state.value} onChange={(e) => field.handleChange(e.target.checked)} />
-                Réponse à transmettre au client (sources publiques uniquement)
-              </label>
-            )}
-          </form.Field>
-          {/* Le bouton reste ACTIF : un bouton grisé n'explique pas pourquoi. Cliquer montre l'erreur. */}
-          <button type="submit">Demander</button>
+    <>
+      {continuing ? (
+        // key : une autre conversation s'ouvre en bas, pas là où on lisait la précédente.
+        <div key={opened?.openKey ?? "new"} ref={thread} className={styles.thread}>
+          <div className={styles.exchanges}>
+            <h1 className="visually-hidden">Poser une question</h1>
+            {/* Du plus ancien au plus récent : d'abord ce qui était en base à l'ouverture, puis les questions de la session. */}
+            {opened && <StoredExchanges opened={opened} />}
+            {history.map((request) => (
+              <AskAnswer key={request.id} request={request} />
+            ))}
+          </div>
         </div>
-      </form>
-
-      {history.length === 0 ? (
-        <p className={styles.empty}>Exemple : « J'ai été prélevé deux fois, sous quel délai suis-je remboursé ? »</p>
       ) : (
-        // La plus récente en haut.
-        [...history].reverse().map((request) => <AskAnswer key={request.id} request={request} />)
+        <header className={styles.intro}>
+          <h1>Poser une question</h1>
+          <p>Réponses tirées de la documentation, avec leurs sources.</p>
+        </header>
       )}
-    </section>
+      <AskComposer continuing={continuing} />
+    </>
   );
 }
