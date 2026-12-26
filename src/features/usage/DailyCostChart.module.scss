@@ -1,0 +1,169 @@
+@use "../../styles/variables" as *;
+
+// Une couleur par service, la même partout. light-dark() choisit selon le thème (color-scheme, dans theme.scss).
+// Les deux paires ont été vérifiées pour le daltonisme et le contraste. Orange et rouge restent réservés aux alertes.
+.figure {
+  margin: 0 0 $space-md;
+
+  [data-service="llm"] {
+    background: light-dark(#0d9488, #14a394);
+  }
+
+  [data-service="rerank"] {
+    background: #8b5cf6;
+  }
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-xs $space-md;
+  margin-bottom: $space-lg;
+  font-size: 0.85rem;
+  color: $color-muted;
+}
+
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 2px;
+  border-radius: 3px;
+}
+
+.chart {
+  display: flex;
+  height: 220px;
+  margin-bottom: 52px; // la place des dates, sous l'axe
+}
+
+.axis {
+  position: relative;
+  flex: none;
+  width: 68px;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: $color-muted;
+
+  span {
+    position: absolute;
+    right: 12px;
+    transform: translateY(50%);
+  }
+}
+
+.plot {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.gridline {
+  position: absolute;
+  inset-inline: 0;
+  border-top: 1px solid $color-border;
+}
+
+.day {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+
+  // Toute la colonne réagit, pas seulement la barre : un jour à 0,01 $ serait trop petit à viser.
+  &:hover {
+    background: color-mix(in srgb, $color-muted 10%, transparent);
+  }
+
+  &:hover .tooltip {
+    display: grid;
+  }
+
+  // Après le milieu du mois, l'infobulle s'ouvre vers la gauche, pour rester dans la page.
+  &:nth-of-type(n + 16) .tooltip {
+    right: 100%;
+    left: auto;
+  }
+}
+
+.stack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 68%;
+  max-width: 24px;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 4px 4px 0 0;
+
+  span {
+    flex-basis: 0;
+    min-height: 1px;
+  }
+}
+
+.label {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  color: $color-muted;
+  transform: translateX(-50%);
+
+  // Sur un téléphone, une date sur deux : le 1er, le 15 et le 29.
+  @media (max-width: 640px) {
+    .day:nth-of-type(14n + 8) & {
+      display: none;
+    }
+  }
+}
+
+.tooltip {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 100%;
+  z-index: 1;
+  gap: 6px;
+  width: max-content;
+  padding: 12px 14px;
+  border: 1px solid $color-border;
+  border-radius: $radius;
+  font-size: 0.8rem;
+  color: $color-muted;
+  background: $color-surface;
+  box-shadow: $shadow-popover;
+  pointer-events: none;
+
+  strong {
+    color: $color-text;
+  }
+
+  strong::first-letter {
+    text-transform: uppercase;
+  }
+
+  > span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  b {
+    margin-left: auto;
+    padding-left: $space-lg;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: $color-text;
+  }
+
+  .sum {
+    padding-top: 6px;
+    border-top: 1px solid $color-border;
+  }
+}

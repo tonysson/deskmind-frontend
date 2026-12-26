@@ -6,7 +6,7 @@ export interface Me {
   userId: string;
   tenantId: string;
   role: "agent" | "team_lead" | "head_of_support" | "admin";
-  permissions: { manageKnowledge: boolean };
+  permissions: { manageKnowledge: boolean; viewAiUsage: boolean }; // 7.6 : viewAiUsage
 }
 
 // Le jeton ne change pas pendant la session : la réponse ne périme jamais (staleTime Infinity).

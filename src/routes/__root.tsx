@@ -35,7 +35,7 @@ function Shell() {
   const pending = useApprovals({ status: "pending" });
   const toDecide = pending.data?.counts.toDecide ?? 0;
   // 5.2a : l'onglet admin n'apparaît que si le SERVEUR dit qu'on a le droit (GET /me).
-  const canManageKnowledge = useMe().data?.permissions.manageKnowledge ?? false;
+  const permissions = useMe().data?.permissions;
 
   return (
     <div className={styles.layout}>
@@ -56,9 +56,15 @@ function Shell() {
           <Link to="/approvals" activeProps={{ className: styles.active }}>
             Validations{toDecide > 0 && <span className={styles.count}>{toDecide}</span>}
           </Link>
-          {canManageKnowledge && (
+          {permissions?.manageKnowledge && (
             <Link to="/knowledge" activeProps={{ className: styles.active }}>
               Base de connaissances
+            </Link>
+          )}
+          {/* 7.6 */}
+          {permissions?.viewAiUsage && (
+            <Link to="/usage" activeProps={{ className: styles.active }}>
+              Consommation
             </Link>
           )}
         </nav>

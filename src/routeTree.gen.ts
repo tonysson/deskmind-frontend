@@ -14,6 +14,7 @@ import { Route as ApprovalsRouteImport } from "./routes/approvals"
 import { Route as AskRouteImport } from "./routes/ask"
 import { Route as KnowledgeRouteImport } from "./routes/knowledge"
 import { Route as TicketsRouteImport } from "./routes/tickets"
+import { Route as UsageRouteImport } from "./routes/usage"
 import { Route as KnowledgeDocumentIdRouteImport } from "./routes/knowledge_.$documentId"
 import { Route as KnowledgeFeedbackRouteImport } from "./routes/knowledge_.feedback"
 import { Route as KnowledgeSandboxRouteImport } from "./routes/knowledge_.sandbox"
@@ -43,6 +44,11 @@ const KnowledgeRoute = KnowledgeRouteImport.update({
 const TicketsRoute = TicketsRouteImport.update({
   id: "/tickets",
   path: "/tickets",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UsageRoute = UsageRouteImport.update({
+  id: "/usage",
+  path: "/usage",
   getParentRoute: () => rootRouteImport,
 } as any)
 const KnowledgeDocumentIdRoute = KnowledgeDocumentIdRouteImport.update({
@@ -77,6 +83,7 @@ export interface FileRoutesByFullPath {
   "/ask": typeof AskRoute
   "/knowledge": typeof KnowledgeRoute
   "/tickets": typeof TicketsRouteWithChildren
+  "/usage": typeof UsageRoute
   "/knowledge/$documentId": typeof KnowledgeDocumentIdRoute
   "/knowledge/feedback": typeof KnowledgeFeedbackRoute
   "/knowledge/sandbox": typeof KnowledgeSandboxRoute
@@ -88,6 +95,7 @@ export interface FileRoutesByTo {
   "/approvals": typeof ApprovalsRoute
   "/ask": typeof AskRoute
   "/knowledge": typeof KnowledgeRoute
+  "/usage": typeof UsageRoute
   "/knowledge/$documentId": typeof KnowledgeDocumentIdRoute
   "/knowledge/feedback": typeof KnowledgeFeedbackRoute
   "/knowledge/sandbox": typeof KnowledgeSandboxRoute
@@ -101,6 +109,7 @@ export interface FileRoutesById {
   "/ask": typeof AskRoute
   "/knowledge": typeof KnowledgeRoute
   "/tickets": typeof TicketsRouteWithChildren
+  "/usage": typeof UsageRoute
   "/knowledge_/$documentId": typeof KnowledgeDocumentIdRoute
   "/knowledge_/feedback": typeof KnowledgeFeedbackRoute
   "/knowledge_/sandbox": typeof KnowledgeSandboxRoute
@@ -115,6 +124,7 @@ export interface FileRouteTypes {
     | "/ask"
     | "/knowledge"
     | "/tickets"
+    | "/usage"
     | "/knowledge/$documentId"
     | "/knowledge/feedback"
     | "/knowledge/sandbox"
@@ -126,6 +136,7 @@ export interface FileRouteTypes {
     | "/approvals"
     | "/ask"
     | "/knowledge"
+    | "/usage"
     | "/knowledge/$documentId"
     | "/knowledge/feedback"
     | "/knowledge/sandbox"
@@ -138,6 +149,7 @@ export interface FileRouteTypes {
     | "/ask"
     | "/knowledge"
     | "/tickets"
+    | "/usage"
     | "/knowledge_/$documentId"
     | "/knowledge_/feedback"
     | "/knowledge_/sandbox"
@@ -151,6 +163,7 @@ export interface RootRouteChildren {
   AskRoute: typeof AskRoute
   KnowledgeRoute: typeof KnowledgeRoute
   TicketsRoute: typeof TicketsRouteWithChildren
+  UsageRoute: typeof UsageRoute
   KnowledgeDocumentIdRoute: typeof KnowledgeDocumentIdRoute
   KnowledgeFeedbackRoute: typeof KnowledgeFeedbackRoute
   KnowledgeSandboxRoute: typeof KnowledgeSandboxRoute
@@ -191,6 +204,13 @@ declare module "@tanstack/react-router" {
       path: "/tickets"
       fullPath: "/tickets"
       preLoaderRoute: typeof TicketsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/usage": {
+      id: "/usage"
+      path: "/usage"
+      fullPath: "/usage"
+      preLoaderRoute: typeof UsageRouteImport
       parentRoute: typeof rootRouteImport
     }
     "/knowledge_/$documentId": {
@@ -250,6 +270,7 @@ const rootRouteChildren: RootRouteChildren = {
   AskRoute: AskRoute,
   KnowledgeRoute: KnowledgeRoute,
   TicketsRoute: TicketsRouteWithChildren,
+  UsageRoute: UsageRoute,
   KnowledgeDocumentIdRoute: KnowledgeDocumentIdRoute,
   KnowledgeFeedbackRoute: KnowledgeFeedbackRoute,
   KnowledgeSandboxRoute: KnowledgeSandboxRoute,

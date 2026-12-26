@@ -1,0 +1,302 @@
+@use "../../styles/variables" as *;
+
+.page {
+  h1 {
+    margin: 0 0 $space-xs;
+    font-size: 1.6rem;
+  }
+
+  small {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: $color-muted;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+  }
+
+  th,
+  td {
+    padding: 12px 0 12px $space-md;
+    border-top: 1px solid $color-border;
+    text-align: right;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+
+  th:first-child {
+    padding-left: 0;
+    text-align: left;
+  }
+
+  thead th {
+    padding-top: 0;
+    border-top: 0;
+    font-size: 0.85rem;
+    color: $color-muted;
+  }
+
+  tbody th::first-letter {
+    text-transform: uppercase; // « samedi 26 décembre » en début de ligne
+  }
+
+  tbody tr:last-child > * {
+    padding-bottom: 0;
+  }
+
+  summary {
+    width: fit-content;
+    font-size: 0.9rem;
+    color: $color-muted;
+    cursor: pointer;
+
+    &:hover {
+      color: $color-text;
+    }
+  }
+
+  details table {
+    margin-top: $space-md;
+  }
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: $space-sm $space-md;
+  margin-bottom: $space-lg;
+
+  p {
+    margin: 0;
+  }
+}
+
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-xs 12px;
+  margin-bottom: $space-xs;
+
+  h1 {
+    margin: 0;
+  }
+}
+
+// De quelle entreprise parle-t-on ? La première question devant des montants.
+.tenant {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  text-transform: capitalize; // « factura » est l'identifiant du client ; à l'écran, « Factura »
+  color: $color-primary;
+  background: color-mix(in srgb, $color-primary 12%, transparent);
+}
+
+.muted {
+  color: $color-muted;
+}
+
+.updated {
+  display: flex;
+  align-items: center;
+  gap: $space-xs;
+  font-size: 0.85rem;
+  color: $color-muted;
+
+  button {
+    display: grid;
+    place-items: center;
+    padding: 6px;
+    border: 0;
+    background: none;
+
+    &:hover:not(:disabled) {
+      background: $color-surface-sunken;
+    }
+
+    &:disabled svg {
+      animation: turn 0.8s linear infinite;
+    }
+  }
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.card {
+  margin-bottom: $space-md;
+  padding: $space-lg;
+  border: 1px solid $color-border;
+  border-radius: 14px;
+  background: $color-surface;
+
+  h2 {
+    margin: 0 0 20px;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+}
+
+.notice {
+  --notice: #{$color-warning};
+  display: flex;
+  gap: 12px;
+  margin-bottom: $space-md;
+  padding: 14px $space-md;
+  border: 1px solid color-mix(in srgb, var(--notice) 35%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--notice) 9%, $color-surface);
+
+  &[data-state="blocked"] {
+    --notice: #{$color-danger};
+  }
+
+  svg {
+    flex: none;
+    margin-top: 2px;
+    color: var(--notice);
+  }
+
+  p {
+    margin: 0;
+  }
+
+  strong {
+    display: block;
+    font-weight: 600;
+  }
+}
+
+// Une limite par ligne : le nom, la barre, le pourcentage.
+.limit {
+  display: grid;
+  grid-template-columns: 200px 1fr 170px;
+  align-items: center;
+  gap: $space-lg;
+
+  & + & {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid $color-border;
+  }
+
+  strong {
+    font-weight: 500;
+  }
+}
+
+.amount {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.meter {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: $color-surface-sunken;
+
+  span {
+    display: block;
+    height: 100%;
+    min-width: 4px; // une toute petite dépense reste visible
+    border-radius: 4px;
+    background: $color-primary;
+    transition: width 0.4s ease;
+  }
+
+  [data-full="warning"] {
+    background: $color-warning;
+  }
+
+  [data-full="danger"] {
+    background: $color-danger;
+  }
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: $space-md;
+  margin: 0 0 28px;
+
+  dt {
+    font-size: 0.85rem;
+    color: $color-muted;
+  }
+
+  dd {
+    margin: 2px 0 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+}
+
+.empty {
+  margin: 0;
+  padding: $space-xl $space-md;
+  border: 1px dashed $color-border;
+  border-radius: $radius;
+  text-align: center;
+  color: $color-muted;
+}
+
+.note {
+  margin: 0;
+  font-size: 0.8rem;
+  color: $color-muted;
+}
+
+// La place de la page pendant le chargement : rien ne saute quand les chiffres arrivent.
+.skeleton {
+  height: 480px;
+  border-radius: 14px;
+  background: $color-surface-sunken;
+  animation: breathe 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes breathe {
+  to {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton,
+  .updated svg {
+    animation: none !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .limit {
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+
+    .meter {
+      grid-row: 2;
+      grid-column: 1 / -1;
+    }
+  }
+
+  .figures {
+    grid-template-columns: 1fr 1fr;
+  }
+}
