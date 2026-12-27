@@ -99,7 +99,6 @@
   border-radius: 999px;
   font-size: 1.05rem;
   font-weight: 600;
-  text-transform: capitalize; // « factura » est l'identifiant du client ; à l'écran, « Factura »
   color: $color-primary;
   background: color-mix(in srgb, $color-primary 12%, transparent);
 }

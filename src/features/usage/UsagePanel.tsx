@@ -9,7 +9,7 @@ import styles from "./Usage.module.scss";
 const clock = new Intl.DateTimeFormat("fr-FR", { timeStyle: "short" });
 
 // 7.6 : ce que l'entreprise a dépensé en IA ce mois-ci, et ce qu'il lui reste.
-export function UsagePanel({ tenantId }: { tenantId: string }) {
+export function UsagePanel({ tenantName }: { tenantName: string })  {
   const { data: usage, isError, error, isFetching, dataUpdatedAt, refetch } = useQuery(aiUsageQuery);
 
   return (
@@ -18,7 +18,7 @@ export function UsagePanel({ tenantId }: { tenantId: string }) {
         <div>
           <div className={styles.title}>
             <span className={styles.tenant}>
-              <Building2 size={16} aria-hidden="true" /> {tenantId}
+              <Building2 size={16} aria-hidden="true" /> {tenantName}
             </span>
           </div>
           <p className={styles.muted}>Dépenses d'IA{usage && `, ${formatMonth(usage.month)}`}</p>

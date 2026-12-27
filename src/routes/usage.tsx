@@ -13,7 +13,7 @@ function UsageRoute() {
   return (
     <main className={`${styles.content} ${styles.full} ${styles.narrow}`}>
       {/* Cacher l'onglet ne protège rien : l'API renverrait 403. On le dit clairement. */}
-      {me?.permissions.viewAiUsage ? <UsagePanel tenantId={me.tenantId} /> : <p className={styles.placeholder}>Réservé aux admins.</p>}
+      {me?.permissions.viewAiUsage ? <UsagePanel tenantName={me.tenantName} /> : <p className={styles.placeholder}>Réservé aux admins.</p>}
     </main>
   );
 }

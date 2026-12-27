@@ -1,8 +1,8 @@
-import type { QueryClient } from "@tanstack/react-query";
+import { useQuery, type QueryClient } from "@tanstack/react-query";
 import { createRootRouteWithContext, Link, Outlet, redirect, useLocation } from "@tanstack/react-router";
 import { UnknownAddress } from "../components/NotFound";
 import { ThemeSelect } from "../components/ThemeSelect";
-import { useApprovals } from "../features/approvals/use-approvals";
+import { approvalsQuery } from "../features/approvals/use-approvals";
 import { AskSessionProvider } from "../features/ask/AskSessionProvider";
 import { LogoutButton } from "../features/auth/LogoutButton";
 import { meQuery, useMe } from "../features/me/use-me";
@@ -49,42 +49,52 @@ function Root() {
 
 // Le SHELL : ce qui ne change jamais d'une page à l'autre. <Outlet /> = « ici, la page de l'URL actuelle ».
 function Shell() {
+  // 5.2a : un onglet n'apparaît que si le SERVEUR dit qu'on a le droit (GET /me).
+  const permissions = useMe().data?.permissions;
   // Le compteur de l'onglet : les demandes que JE peux trancher (même clé que la page 1 de la file : un seul appel).
   // 5.2d-2 : compté par le SERVEUR sur tout le tenant — compter les canDecide de la page n'en verrait que 10.
-  const pending = useApprovals({ status: "pending" });
+  // 8.3b : l'équipe DeskMind n'a rien à valider, donc pas d'appel toutes les 30 secondes.
+  const pending = useQuery({ ...approvalsQuery({ status: "pending" }), enabled: permissions?.viewTenants === false });
   const toDecide = pending.data?.counts.toDecide ?? 0;
-  // 5.2a : l'onglet admin n'apparaît que si le SERVEUR dit qu'on a le droit (GET /me).
-  const permissions = useMe().data?.permissions;
 
   return (
     <div className={styles.layout}>
       <header className={styles.topbar}>
-        {/* exact : le logo n'est « page actuelle » que sur /tickets même, pas sur /tickets/f1. */}
-        <Link to="/tickets" className={styles.brand} activeOptions={{ exact: true }}>
+        {/* 8.3b : « / » choisit le premier écran selon la personne (voir routes/index.tsx). */}
+        <Link to="/" className={styles.brand}>
           <span className={styles.logo} aria-hidden="true" />
           DeskMind
         </Link>
         <nav className={styles.tabs}>
           {/* activeProps : le lien de la page actuelle reçoit cette classe (et aria-current="page"). */}
-          <Link to="/tickets" activeProps={{ className: styles.active }}>
-            Tickets
-          </Link>
-          <Link to="/ask" activeProps={{ className: styles.active }}>
-            Poser une question
-          </Link>
-          <Link to="/approvals" activeProps={{ className: styles.active }}>
-            Validations{toDecide > 0 && <span className={styles.count}>{toDecide}</span>}
-          </Link>
-          {permissions?.manageKnowledge && (
-            <Link to="/knowledge" activeProps={{ className: styles.active }}>
-              Base de connaissances
+          {permissions?.viewTenants ? (
+            // 8.3b : l'équipe DeskMind est À CÔTÉ des clients. Elle a son écran, et aucun des leurs.
+            <Link to="/clients" activeProps={{ className: styles.active }}>
+              Clients
             </Link>
-          )}
-          {/* 7.6 */}
-          {permissions?.viewAiUsage && (
-            <Link to="/usage" activeProps={{ className: styles.active }}>
-              Consommation
-            </Link>
+          ) : (
+            <>
+              <Link to="/tickets" activeProps={{ className: styles.active }}>
+                Tickets
+              </Link>
+              <Link to="/ask" activeProps={{ className: styles.active }}>
+                Poser une question
+              </Link>
+              <Link to="/approvals" activeProps={{ className: styles.active }}>
+                Validations{toDecide > 0 && <span className={styles.count}>{toDecide}</span>}
+              </Link>
+              {permissions?.manageKnowledge && (
+                <Link to="/knowledge" activeProps={{ className: styles.active }}>
+                  Base de connaissances
+                </Link>
+              )}
+              {/* 7.6 */}
+              {permissions?.viewAiUsage && (
+                <Link to="/usage" activeProps={{ className: styles.active }}>
+                  Consommation
+                </Link>
+              )}
+            </>
           )}
         </nav>
         <ThemeSelect />

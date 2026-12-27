@@ -39,7 +39,7 @@ export const SERVICES: { service: AiService; name: string; detail: string }[] = 
 export type UsageState = "ok" | "reached" | "blocked";
 
 // Les mêmes seuils que AiBudgetService. Ici, c'est seulement pour l'AFFICHAGE : c'est le serveur qui coupe.
-export function usageState({ spentUsd, budgetUsd, limitUsd }: MonthlyAiUsage): UsageState {
+export function usageState({ spentUsd, budgetUsd, limitUsd }: Pick<MonthlyAiUsage, "spentUsd" | "budgetUsd" | "limitUsd">): UsageState  {
   if (spentUsd >= limitUsd) return "blocked";
   return spentUsd >= budgetUsd ? "reached" : "ok";
 }

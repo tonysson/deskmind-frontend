@@ -1,0 +1,25 @@
+@use "../../styles/variables" as *;
+
+// Un point de couleur ET un mot : la couleur seule ne se lit pas pour tout le monde.
+.state {
+  --state: #{$color-success};
+  display: inline-flex;
+  align-items: center;
+  gap: $space-sm;
+
+  &::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--state);
+  }
+
+  &[data-state="reached"] {
+    --state: #{$color-warning};
+  }
+
+  &[data-state="blocked"] {
+    --state: #{$color-danger};
+  }
+}

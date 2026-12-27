@@ -30,7 +30,7 @@ function KnowledgeRoute() {
     <main className={`${styles.content} ${styles.full} ${k.page}`}>
       {/* Cacher l'onglet ne protège rien : si on tape l'URL, on le dit clairement (et l'API renverrait 403). */}
       {me?.permissions.manageKnowledge ? (
-        <KnowledgeAdmin tenantId={me.tenantId} search={search} />
+        <KnowledgeAdmin tenantName={me.tenantName} search={search} />
       ) : (
         <>
           <PageTitle />
@@ -41,23 +41,23 @@ function KnowledgeRoute() {
   );
 }
 
-function PageTitle({ tenantId }: { tenantId?: string }) {
+function PageTitle({ tenantName }: { tenantName?: string }) {
   return (
     <div>
-      {tenantId && <p className={k.eyebrow}>Tenant · {tenantId}</p>}
+      {tenantName && <p className={k.eyebrow}>{tenantName}</p>}
       <h1>Base de connaissances</h1>
-      <p className={k.muted}>Les documents de ton tenant, leur indexation et leur relecture.</p>
+      <p className={k.muted}>Les documents de ton entreprise, leur indexation et leur relecture.</p>
     </div>
   );
 }
 
 // L'écran admin : un seul useDocumentUpload, partagé par le bouton de l'en-tête et la zone de dépôt.
-function KnowledgeAdmin({ tenantId, search }: { tenantId: string; search: ReturnType<typeof Route.useSearch> }) {
+function KnowledgeAdmin({ tenantName, search }: { tenantName: string; search: ReturnType<typeof Route.useSearch> }) {
   const upload = useDocumentUpload();
   return (
     <>
       <div className={k.toolbar}>
-        <PageTitle tenantId={tenantId} />
+        <PageTitle tenantName={tenantName} />
         <div className={k.toolbarActions}>
           {/* 5.9d-4 : les réponses signalées. C'est ici qu'on corrige les documents, donc ici qu'on lit ce qui ne va pas. */}
           <Link to="/knowledge/feedback" className={k.sandboxLink}>

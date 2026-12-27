@@ -5,12 +5,13 @@ import { apiGet } from "../../lib/api";
 export interface Me {
   userId: string;
   tenantId: string;
-  role: "agent" | "team_lead" | "head_of_support" | "admin";
-  permissions: { manageKnowledge: boolean; viewAiUsage: boolean }; // 7.6 : viewAiUsage
+  tenantName: string; // 8.3a : le nom à afficher ; tenantId reste pour le code
+  role: "agent" | "team_lead" | "head_of_support" | "admin" | "operator";
+  permissions: { manageKnowledge: boolean; viewAiUsage: boolean; viewTenants: boolean }; // 8.3b : viewTenants
 }
 
-// Le jeton ne change pas pendant la session : la réponse ne périme jamais (staleTime Infinity).
-// Avec un vrai login (plus tard), on invalidera cette clé à la connexion / déconnexion.
+// La réponse ne change pas pendant la session : elle ne périme jamais (staleTime Infinity).
+// 8.2c : se connecter ou se déconnecter recharge la page, donc vide ce cache : rien à invalider.
 export const meQuery = queryOptions({
   queryKey: ["me"],
   queryFn: ({ signal }) => apiGet<Me>("/me", signal),
