@@ -1,10 +1,6 @@
-const API_URL = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
-
-// ⚠️ Temporaire : jeton de dev, remplacé plus tard par un vrai login.
-function authHeaders(): Record<string, string> {
-  const token = import.meta.env.VITE_DEV_TOKEN;
-  return token ? { Authorization: `Bearer ${token}` } : {};
-}
+// 8.2c : le backend est vu à la MÊME adresse que le front, sous /api (proxy de vite.config.ts).
+// Le navigateur joint donc tout seul le cookie de session : plus aucun jeton dans le front.
+const API_URL = "/api";
 
 // Une erreur HTTP, avec tout ce qu'il faut pour bien l'AFFICHER (voir describe-error.ts).
 // status 0 = la requête n'a jamais eu de réponse (serveur arrêté, réseau coupé, CORS).
@@ -29,10 +25,7 @@ function retryAfterOf(response: Response): number | null {
 export async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
   let response: Response;
   try {
-    response = await fetch(`${API_URL}${path}`, {
-      ...init,
-      headers: { ...authHeaders(), ...init.headers },
-    });
+    response = await fetch(`${API_URL}${path}`, init);
   } catch (error) {
     // Une annulation volontaire (Stop, page quittée) n'est PAS une panne : on la laisse passer telle quelle.
     if (error instanceof DOMException && error.name === "AbortError") throw error;
@@ -40,6 +33,9 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
     throw new ApiError(0, "Le serveur est injoignable.");
   }
   if (!response.ok) {
+    // 8.2c : la session a pris fin pendant le travail. On RECHARGE sur /login : la mémoire de l'onglet est vidée.
+    // Sauf pour /me : c'est la question « suis-je connecté ? », et 401 y est une réponse normale (voir __root.tsx).
+    if (response.status === 401 && path !== "/me") window.location.assign("/login?error=expired");
     const body = await response.json().catch(() => ({}));
     throw new ApiError(response.status, typeof body.error === "string" ? body.error : `Erreur HTTP ${response.status}`, {
       retryAfterSeconds: retryAfterOf(response),

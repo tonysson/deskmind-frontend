@@ -1,10 +1,12 @@
 import type { QueryClient } from "@tanstack/react-query";
-import { createRootRouteWithContext, Link, Outlet } from "@tanstack/react-router";
+import { createRootRouteWithContext, Link, Outlet, redirect, useLocation } from "@tanstack/react-router";
 import { UnknownAddress } from "../components/NotFound";
 import { ThemeSelect } from "../components/ThemeSelect";
 import { useApprovals } from "../features/approvals/use-approvals";
 import { AskSessionProvider } from "../features/ask/AskSessionProvider";
-import { useMe } from "../features/me/use-me";
+import { LogoutButton } from "../features/auth/LogoutButton";
+import { meQuery, useMe } from "../features/me/use-me";
+import { ApiError } from "../lib/api";
 import styles from "../styles/shell.module.scss";
 
 // Ce que chaque route reçoit dans son contexte (fourni par createRouter dans router.ts).
@@ -13,7 +15,18 @@ export interface RouterContext {
 }
 
 export const Route = createRootRouteWithContext<RouterContext>()({
-  component: Shell,
+  // 8.2c : le GARDIEN. Il passe avant chaque page : sans session, on va sur /login et aucun autre appel ne part.
+  // /me n'est demandé qu'une fois (cache infini). C'est du confort : la vraie protection reste le 401 du backend.
+  beforeLoad: async ({ context, location }) => {
+    if (location.pathname === "/login") return;
+    try {
+      await context.queryClient.ensureQueryData(meQuery);
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) throw redirect({ to: "/login", replace: true });
+      throw error; // backend arrêté, 500… : ce n'est pas une déconnexion, RouteError l'affiche
+    }
+  },
+  component: Root,
   notFoundComponent: () => (
     <main className={`${styles.content} ${styles.full}`}>
       <UnknownAddress
@@ -27,6 +40,12 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     </main>
   ),
 });
+
+// 8.2c : l'écran de connexion est seul dans la page, sans la barre (ni ses appels : compteur, profil).
+function Root() {
+  const isLogin = useLocation({ select: (location) => location.pathname === "/login" });
+  return isLogin ? <Outlet /> : <Shell />;
+}
 
 // Le SHELL : ce qui ne change jamais d'une page à l'autre. <Outlet /> = « ici, la page de l'URL actuelle ».
 function Shell() {
@@ -69,6 +88,7 @@ function Shell() {
           )}
         </nav>
         <ThemeSelect />
+        <LogoutButton />
       </header>
       {/* Au-dessus de l'Outlet : l'historique des questions survit au changement de page. */}
       <AskSessionProvider>

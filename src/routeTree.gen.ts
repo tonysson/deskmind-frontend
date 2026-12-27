@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from "./routes/index"
 import { Route as ApprovalsRouteImport } from "./routes/approvals"
 import { Route as AskRouteImport } from "./routes/ask"
 import { Route as KnowledgeRouteImport } from "./routes/knowledge"
+import { Route as LoginRouteImport } from "./routes/login"
 import { Route as TicketsRouteImport } from "./routes/tickets"
 import { Route as UsageRouteImport } from "./routes/usage"
 import { Route as KnowledgeDocumentIdRouteImport } from "./routes/knowledge_.$documentId"
@@ -39,6 +40,11 @@ const AskRoute = AskRouteImport.update({
 const KnowledgeRoute = KnowledgeRouteImport.update({
   id: "/knowledge",
   path: "/knowledge",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: "/login",
+  path: "/login",
   getParentRoute: () => rootRouteImport,
 } as any)
 const TicketsRoute = TicketsRouteImport.update({
@@ -82,6 +88,7 @@ export interface FileRoutesByFullPath {
   "/approvals": typeof ApprovalsRoute
   "/ask": typeof AskRoute
   "/knowledge": typeof KnowledgeRoute
+  "/login": typeof LoginRoute
   "/tickets": typeof TicketsRouteWithChildren
   "/usage": typeof UsageRoute
   "/knowledge/$documentId": typeof KnowledgeDocumentIdRoute
@@ -95,6 +102,7 @@ export interface FileRoutesByTo {
   "/approvals": typeof ApprovalsRoute
   "/ask": typeof AskRoute
   "/knowledge": typeof KnowledgeRoute
+  "/login": typeof LoginRoute
   "/usage": typeof UsageRoute
   "/knowledge/$documentId": typeof KnowledgeDocumentIdRoute
   "/knowledge/feedback": typeof KnowledgeFeedbackRoute
@@ -108,6 +116,7 @@ export interface FileRoutesById {
   "/approvals": typeof ApprovalsRoute
   "/ask": typeof AskRoute
   "/knowledge": typeof KnowledgeRoute
+  "/login": typeof LoginRoute
   "/tickets": typeof TicketsRouteWithChildren
   "/usage": typeof UsageRoute
   "/knowledge_/$documentId": typeof KnowledgeDocumentIdRoute
@@ -123,6 +132,7 @@ export interface FileRouteTypes {
     | "/approvals"
     | "/ask"
     | "/knowledge"
+    | "/login"
     | "/tickets"
     | "/usage"
     | "/knowledge/$documentId"
@@ -136,6 +146,7 @@ export interface FileRouteTypes {
     | "/approvals"
     | "/ask"
     | "/knowledge"
+    | "/login"
     | "/usage"
     | "/knowledge/$documentId"
     | "/knowledge/feedback"
@@ -148,6 +159,7 @@ export interface FileRouteTypes {
     | "/approvals"
     | "/ask"
     | "/knowledge"
+    | "/login"
     | "/tickets"
     | "/usage"
     | "/knowledge_/$documentId"
@@ -162,6 +174,7 @@ export interface RootRouteChildren {
   ApprovalsRoute: typeof ApprovalsRoute
   AskRoute: typeof AskRoute
   KnowledgeRoute: typeof KnowledgeRoute
+  LoginRoute: typeof LoginRoute
   TicketsRoute: typeof TicketsRouteWithChildren
   UsageRoute: typeof UsageRoute
   KnowledgeDocumentIdRoute: typeof KnowledgeDocumentIdRoute
@@ -197,6 +210,13 @@ declare module "@tanstack/react-router" {
       path: "/knowledge"
       fullPath: "/knowledge"
       preLoaderRoute: typeof KnowledgeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/login": {
+      id: "/login"
+      path: "/login"
+      fullPath: "/login"
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     "/tickets": {
@@ -269,6 +289,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApprovalsRoute: ApprovalsRoute,
   AskRoute: AskRoute,
   KnowledgeRoute: KnowledgeRoute,
+  LoginRoute: LoginRoute,
   TicketsRoute: TicketsRouteWithChildren,
   UsageRoute: UsageRoute,
   KnowledgeDocumentIdRoute: KnowledgeDocumentIdRoute,

@@ -1,0 +1,30 @@
+@use "../../styles/variables" as *;
+
+.logout {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  margin-left: -$space-md; // rapproché du choix du thème
+  border: 1px solid $color-border;
+  border-radius: $radius;
+  color: $color-text;
+  background: $color-surface;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    border-color: $color-muted;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+}
+
+.failed {
+  color: $color-danger;
+  border-color: $color-danger;
+}

@@ -21,8 +21,7 @@ export function describeError(error: unknown): ErrorDescription {
     case error.status === 0:
       return { ...base, title: "Serveur injoignable", detail: "Vérifie ta connexion, ou que le backend est démarré.", retryable: true };
     case error.status === 401:
-      // En production : retour à l'écran de connexion. Ici, le jeton de dev a sans doute expiré (8 h).
-      return { ...base, title: "Session expirée", detail: "Reconnecte-toi (en dev : régénère le jeton avec npm run token, puis relance le front).", retryable: false };
+    return { ...base, title: "Session expirée", detail: "Reconnecte-toi pour continuer.", retryable: false };
     case error.status === 403:
       return { ...base, title: "Action non autorisée", detail: error.message, retryable: false };
     case error.status === 404:

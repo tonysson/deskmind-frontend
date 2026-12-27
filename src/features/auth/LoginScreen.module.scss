@@ -1,0 +1,81 @@
+@use "../../styles/variables" as *;
+
+.page {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: $space-lg;
+}
+
+.card {
+  width: 100%;
+  max-width: 400px;
+  padding: $space-xl;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  background: $color-surface;
+  box-shadow: $shadow-card;
+
+  h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 $space-xl;
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+
+// Le même logo que la barre du haut.
+.logo {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: $color-feature;
+
+  &::after {
+    content: "";
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: $color-primary-dot;
+  }
+}
+
+.detail {
+  margin: $space-sm 0 $space-lg;
+  color: $color-muted;
+}
+
+.error {
+  margin: 0 0 $space-lg;
+  padding: 12px 14px;
+  border-radius: $radius;
+  font-size: 0.95rem;
+  color: $color-warning-text;
+  background: $color-warning-soft;
+}
+
+.submit {
+  display: block;
+  padding: 11px 16px;
+  border-radius: $radius;
+  font-weight: 550;
+  text-align: center;
+  text-decoration: none;
+  color: $color-on-primary;
+  background: $color-primary-fill;
+
+  &:hover {
+    opacity: 0.9;
+  }
+}
