@@ -17,6 +17,7 @@ import { Route as KnowledgeRouteImport } from "./routes/knowledge"
 import { Route as LoginRouteImport } from "./routes/login"
 import { Route as TicketsRouteImport } from "./routes/tickets"
 import { Route as UsageRouteImport } from "./routes/usage"
+import { Route as ClientsTenantIdRouteImport } from "./routes/clients_.$tenantId"
 import { Route as KnowledgeDocumentIdRouteImport } from "./routes/knowledge_.$documentId"
 import { Route as KnowledgeFeedbackRouteImport } from "./routes/knowledge_.feedback"
 import { Route as KnowledgeSandboxRouteImport } from "./routes/knowledge_.sandbox"
@@ -63,6 +64,11 @@ const UsageRoute = UsageRouteImport.update({
   path: "/usage",
   getParentRoute: () => rootRouteImport,
 } as any)
+const ClientsTenantIdRoute = ClientsTenantIdRouteImport.update({
+  id: "/clients_/$tenantId",
+  path: "/clients/$tenantId",
+  getParentRoute: () => rootRouteImport,
+} as any)
 const KnowledgeDocumentIdRoute = KnowledgeDocumentIdRouteImport.update({
   id: "/knowledge_/$documentId",
   path: "/knowledge/$documentId",
@@ -98,6 +104,7 @@ export interface FileRoutesByFullPath {
   "/login": typeof LoginRoute
   "/tickets": typeof TicketsRouteWithChildren
   "/usage": typeof UsageRoute
+  "/clients/$tenantId": typeof ClientsTenantIdRoute
   "/knowledge/$documentId": typeof KnowledgeDocumentIdRoute
   "/knowledge/feedback": typeof KnowledgeFeedbackRoute
   "/knowledge/sandbox": typeof KnowledgeSandboxRoute
@@ -112,6 +119,7 @@ export interface FileRoutesByTo {
   "/knowledge": typeof KnowledgeRoute
   "/login": typeof LoginRoute
   "/usage": typeof UsageRoute
+  "/clients/$tenantId": typeof ClientsTenantIdRoute
   "/knowledge/$documentId": typeof KnowledgeDocumentIdRoute
   "/knowledge/feedback": typeof KnowledgeFeedbackRoute
   "/knowledge/sandbox": typeof KnowledgeSandboxRoute
@@ -128,6 +136,7 @@ export interface FileRoutesById {
   "/login": typeof LoginRoute
   "/tickets": typeof TicketsRouteWithChildren
   "/usage": typeof UsageRoute
+  "/clients_/$tenantId": typeof ClientsTenantIdRoute
   "/knowledge_/$documentId": typeof KnowledgeDocumentIdRoute
   "/knowledge_/feedback": typeof KnowledgeFeedbackRoute
   "/knowledge_/sandbox": typeof KnowledgeSandboxRoute
@@ -145,6 +154,7 @@ export interface FileRouteTypes {
     | "/login"
     | "/tickets"
     | "/usage"
+    | "/clients/$tenantId"
     | "/knowledge/$documentId"
     | "/knowledge/feedback"
     | "/knowledge/sandbox"
@@ -159,6 +169,7 @@ export interface FileRouteTypes {
     | "/knowledge"
     | "/login"
     | "/usage"
+    | "/clients/$tenantId"
     | "/knowledge/$documentId"
     | "/knowledge/feedback"
     | "/knowledge/sandbox"
@@ -174,6 +185,7 @@ export interface FileRouteTypes {
     | "/login"
     | "/tickets"
     | "/usage"
+    | "/clients_/$tenantId"
     | "/knowledge_/$documentId"
     | "/knowledge_/feedback"
     | "/knowledge_/sandbox"
@@ -190,6 +202,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   TicketsRoute: typeof TicketsRouteWithChildren
   UsageRoute: typeof UsageRoute
+  ClientsTenantIdRoute: typeof ClientsTenantIdRoute
   KnowledgeDocumentIdRoute: typeof KnowledgeDocumentIdRoute
   KnowledgeFeedbackRoute: typeof KnowledgeFeedbackRoute
   KnowledgeSandboxRoute: typeof KnowledgeSandboxRoute
@@ -253,6 +266,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof UsageRouteImport
       parentRoute: typeof rootRouteImport
     }
+    "/clients_/$tenantId": {
+      id: "/clients_/$tenantId"
+      path: "/clients/$tenantId"
+      fullPath: "/clients/$tenantId"
+      preLoaderRoute: typeof ClientsTenantIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     "/knowledge_/$documentId": {
       id: "/knowledge_/$documentId"
       path: "/knowledge/$documentId"
@@ -313,6 +333,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   TicketsRoute: TicketsRouteWithChildren,
   UsageRoute: UsageRoute,
+  ClientsTenantIdRoute: ClientsTenantIdRoute,
   KnowledgeDocumentIdRoute: KnowledgeDocumentIdRoute,
   KnowledgeFeedbackRoute: KnowledgeFeedbackRoute,
   KnowledgeSandboxRoute: KnowledgeSandboxRoute,

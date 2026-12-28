@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { ErrorPanel } from "../../components/ErrorPanel";
 import { formatDollars, formatMonth, formatPercent, usageState, type UsageState } from "./format";
 import { tenantsQuery, type TenantsOverview } from "./use-tenants";
@@ -60,7 +61,13 @@ function Overview({ tenants }: TenantsOverview) {
             const state = usageState(tenant);
             return (
               <tr key={tenant.tenantId}>
-                <th scope="row">{tenant.name}</th>
+                <th scope="row">
+                  {/* 8.5g : vers les personnes de ce client */}
+                  <Link to="/clients/$tenantId" params={{ tenantId: tenant.tenantId }} className={t.client}>
+                    {tenant.name}
+                    <small>Gérer les accès</small>
+                  </Link>
+                </th>
                 <td>{formatDollars(tenant.spentUsd)}</td>
                 <td>{formatDollars(tenant.budgetUsd)}</td>
                 <td>{formatPercent(tenant.spentUsd / tenant.budgetUsd)}</td>

@@ -23,3 +23,15 @@
     --state: #{$color-danger};
   }
 }
+
+// 8.5g : le nom du client mène à sa page. Les couleurs du thème, pas le bleu par défaut du navigateur.
+.client {
+  font-weight: 500;
+  color: $color-text;
+  text-decoration: none;
+
+  &:hover small {
+    color: $color-primary;
+    text-decoration: underline;
+  }
+}
