@@ -11,7 +11,7 @@ export interface AgentToolCall {
 }
 
 export type AgentStreamEvent =
-  | { type: "status"; status: "thinking"; turn: number }
+  | { type: "status"; status: "thinking" | "reviewing"; turn: number }
   | { type: "text_delta"; turn: number; text: string } // 4.5b : texte PROVISOIRE du tour en cours
   | { type: "tool_call"; id: string; turn: number; name: string; input: unknown }
   | { type: "tool_result"; id: string; turn: number; name: string; output: string; isError: boolean; durationMs: number }
@@ -37,7 +37,7 @@ export interface ToolStep {
 }
 
 export interface AgentView {
-  phase: "waiting" | "thinking" | "tools" | "writing" | "done";
+  phase: "waiting" | "thinking" | "tools" | "writing" | "reviewing" | "done";
   turn: number;
   steps: ToolStep[];
   liveText: string; // le texte qui s'écrit (tour en cours). Provisoire : remplacé par answer au done

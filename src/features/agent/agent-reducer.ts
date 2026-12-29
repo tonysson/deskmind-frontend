@@ -6,6 +6,8 @@ export const initialAgentView: AgentView = { phase: "waiting", turn: 0, steps: [
 export function agentReducer(view: AgentView, event: AgentViewEvent): AgentView {
   switch (event.type) {
     case "status":
+      // 9.4a-3 : le relecteur lit la réponse. Elle reste à l'écran : le plus souvent, elle ne changera pas.
+      if (event.status === "reviewing") return { ...view, phase: "reviewing" };
       // Nouveau tour : le texte du tour précédent (s'il y en avait) n'était pas la réponse.
       return { ...view, phase: "thinking", turn: event.turn, liveText: "" };
     case "text_delta":
