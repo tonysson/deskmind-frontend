@@ -1,9 +1,10 @@
-import { infiniteQueryOptions, queryOptions, useInfiniteQuery } from "@tanstack/react-query";
-import { apiGet } from "../../lib/api";
+import { infiniteQueryOptions, queryOptions, useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiGet, apiPost } from "../../lib/api";
+import type { NewTicketInput } from "./new-ticket-schema";
 import type { Ticket, TicketPage } from "./types";
 
 // 5.2d-3 : 20 tickets par « Charger plus ».
-const TICKETS_PAGE_SIZE = 4;
+const TICKETS_PAGE_SIZE = 20;
 
 // Toutes les clés de cache au même endroit.
 export const ticketKeys = {
@@ -36,4 +37,30 @@ export const ticketQuery = (id: string) =>
 
 export function useTickets() {
   return useInfiniteQuery(ticketsQuery());
+}
+
+// 9.1b : le serveur renvoie le ticket complet. On le range dans le cache : sa page s'ouvre sans nouvel appel.
+export function useCreateTicket() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (ticket: NewTicketInput) => apiPost<Ticket>("/tickets", ticket),
+    onSuccess: (ticket) => {
+      queryClient.setQueryData(ticketQuery(ticket.id).queryKey, ticket);
+      return queryClient.invalidateQueries({ queryKey: ticketKeys.list });
+    },
+  });
+}
+
+// 9.1c
+export function useCloseTicket(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (resolution: string) => apiPost<Ticket>(`/tickets/${encodeURIComponent(id)}/close`, { resolution }),
+    // Succès OU erreur (409 : un collègue l'a clos avant) : la fiche et la liste sont périmées.
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ticketKeys.detail(id) }),
+        queryClient.invalidateQueries({ queryKey: ticketKeys.list }),
+      ]),
+  });
 }

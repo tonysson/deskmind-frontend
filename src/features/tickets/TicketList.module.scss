@@ -102,9 +102,41 @@
 .info {
   color: $color-muted;
 }
+
 // 5.2d-3 : « Charger plus », sous la liste, sur toute la largeur.
 .loadMore {
   width: 100%;
   margin-top: $space-sm;
   font-size: 0.9rem;
+}
+
+// 9.1b : « Nouveau ticket », au-dessus de la liste.
+.new {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-sm;
+  margin-bottom: $space-md;
+  padding: 10px;
+  border: 1px solid $color-border;
+  border-radius: $radius;
+  font-weight: 500;
+  color: $color-text;
+  background: $color-surface;
+  text-decoration: none;
+
+  &:hover {
+    border-color: $color-muted;
+  }
+}
+
+// 9.1c : un ticket clos, dans la liste.
+.closed {
+  margin-left: $space-sm;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  color: $color-success;
+  background: $color-success-soft;
 }

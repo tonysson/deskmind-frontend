@@ -1,0 +1,97 @@
+@use "../../styles/variables" as *;
+
+.zone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 $space-xl;
+  border-radius: $radius;
+}
+
+.dragging {
+  outline: 2px dashed $color-primary;
+  outline-offset: 8px;
+}
+
+// Une image, et à côté ce que l'IA y a lu (9.2b).
+.item {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-md;
+}
+
+.thumbnail {
+  display: block;
+  flex: none;
+  overflow: hidden;
+  border: 1px solid $color-border;
+  border-radius: $radius;
+  background: $color-surface;
+
+  &:hover {
+    border-color: $color-primary;
+  }
+
+  img {
+    display: block;
+    width: 180px;
+    height: 110px;
+    object-fit: cover;
+    object-position: top left;
+  }
+}
+
+.facts {
+  flex: 1 1 260px;
+  max-width: 640px;
+  font-size: 0.9rem;
+
+  p,
+  dl {
+    margin: 0;
+  }
+
+  dl {
+    margin-top: $space-xs;
+  }
+
+  dl div {
+    display: flex;
+    gap: $space-sm;
+  }
+
+  dt {
+    flex: 0 0 84px;
+    color: $color-muted;
+  }
+
+  dd {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .source {
+    margin-top: $space-xs;
+    font-size: 0.8rem;
+    color: $color-muted;
+  }
+}
+
+.add {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-sm;
+  border-style: dashed;
+  color: $color-muted;
+}
+
+.error {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.9rem;
+  color: $color-danger;
+}

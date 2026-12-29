@@ -1,0 +1,50 @@
+@use "../../styles/variables" as *;
+
+.card {
+  padding: 18px 24px 24px;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  background: $color-surface;
+  box-shadow: $shadow-card;
+
+  h2 {
+    margin: 0 0 $space-md;
+    font-size: 1.15rem;
+    font-weight: 600;
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: $space-sm;
+  }
+
+  label {
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid $color-border;
+    border-radius: $radius;
+    resize: vertical;
+
+    &[aria-invalid="true"] {
+      border-color: $color-danger;
+    }
+  }
+}
+
+.text {
+  margin: 0 0 $space-sm;
+  white-space: pre-wrap;
+}
+
+.help {
+  margin: 0;
+  font-size: 0.85rem;
+  color: $color-muted;
+}

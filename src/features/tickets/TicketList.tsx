@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { Plus } from "lucide-react";
 import { ErrorPanel } from "../../components/ErrorPanel";
 import { formatDateTime } from "../../lib/format-date";
 import { useTickets } from "./use-tickets";
@@ -29,6 +30,10 @@ export function TicketList() {
           Rafraîchir
         </button>
       </div>
+      {/* 9.1b */}
+      <Link to="/tickets/new" className={styles.new}>
+        <Plus size={16} aria-hidden="true" /> Nouveau ticket
+      </Link>
       <ul className={styles.list}>
         {tickets.map((ticket) => (
           <li key={ticket.id}>
@@ -39,7 +44,10 @@ export function TicketList() {
               className={styles.item}
               activeProps={{ className: styles.selected }}
             >
-              <span className={styles.subject}>{ticket.subject}</span>
+              <span className={styles.subject}>
+                {ticket.subject}
+                {ticket.status === "closed" && <span className={styles.closed}>Clos</span>}
+              </span>
               <span className={styles.meta}>
                 #{ticket.id}&nbsp;&nbsp;{formatDateTime(ticket.createdAt)}
               </span>

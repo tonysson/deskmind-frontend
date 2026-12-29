@@ -7,6 +7,8 @@ export const TOOL_LABEL: Record<string, string> = {
   searchKnowledge: "Recherche documentation",
   computeRefund: "Calcul du remboursement (CGV)",
   proposeRefund: "Demande de remboursement (à valider)",
+  getRefundRequests: "Demandes de remboursement existantes",
+  searchResolvedTickets: "Tickets déjà résolus",
 };
 
 // Quand la boucle n'aboutit pas, on dit POURQUOI, et on ne montre aucune réponse partielle.

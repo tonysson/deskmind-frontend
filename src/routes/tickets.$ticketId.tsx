@@ -5,7 +5,9 @@ import { NotFound } from "../components/NotFound";
 import { AgentAnswerCard } from "../features/agent/AgentAnswerCard";
 import { AgentTrace } from "../features/agent/AgentTrace";
 import { TicketApprovals } from "../features/approvals/TicketApprovals";
+import { TicketAttachments } from "../features/attachments/TicketAttachments";
 import { TicketSummary } from "../features/summary/TicketSummary";
+import { TicketResolution } from "../features/tickets/TicketResolution";
 import { ticketQuery } from "../features/tickets/use-tickets";
 import { ApiError } from "../lib/api";
 import { formatDateTime } from "../lib/format-date";
@@ -35,6 +37,8 @@ function TicketPage() {
   // useSuspenseQuery : le loader a garanti la donnée, donc `ticket` n'est jamais undefined. Plus de isPending ici.
   const { data: ticket } = useSuspenseQuery(ticketQuery(ticketId));
 
+  const closed = ticket.status === "closed"; // 9.1c : plus rien à demander à l'assistant
+
   return (
     <article className={page.ticket}>
       <header>
@@ -47,6 +51,7 @@ function TicketPage() {
           ) : (
             <span className={page.warning}>· Aucun client associé</span>
           )}
+          {ticket.requesterEmail && <span>· {ticket.requesterEmail}</span>}
         </p>
         <h1 className={page.title}>{ticket.subject}</h1>
         {/* Le message du client, présenté comme une bulle de messagerie. */}
@@ -56,18 +61,20 @@ function TicketPage() {
           </span>
           <p className={page.bubble}>{ticket.body}</p>
         </div>
+        <TicketAttachments key={`images-${ticket.id}`} ticketId={ticket.id} closed={closed} />
       </header>
 
       {/* Deux colonnes : la réponse au centre (ce qu'on envoie), le contexte à droite (résumé, trace). */}
       <div className={page.columns}>
         <div className={page.main}>
-          <AgentAnswerCard key={`answer-${ticket.id}`} ticketId={ticket.id} />
+          {!closed && <AgentAnswerCard key={`answer-${ticket.id}`} ticketId={ticket.id} />}
           <TicketApprovals ticketId={ticket.id} />
+          <TicketResolution key={`resolution-${ticket.id}`} ticket={ticket} />
         </div>
         <aside className={page.aside} aria-label="Contexte du ticket">
           {/* key : un composant neuf par ticket, aucun état ne « déborde » d'un ticket à l'autre */}
           <TicketSummary key={ticket.id} ticketId={ticket.id} />
-          <AgentTrace key={`trace-${ticket.id}`} ticketId={ticket.id} />
+          {!closed && <AgentTrace key={`trace-${ticket.id}`} ticketId={ticket.id} />}
         </aside>
       </div>
     </article>

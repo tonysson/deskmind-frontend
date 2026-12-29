@@ -23,6 +23,7 @@ import { Route as KnowledgeFeedbackRouteImport } from "./routes/knowledge_.feedb
 import { Route as KnowledgeSandboxRouteImport } from "./routes/knowledge_.sandbox"
 import { Route as TicketsIndexRouteImport } from "./routes/tickets.index"
 import { Route as TicketsTicketIdRouteImport } from "./routes/tickets.$ticketId"
+import { Route as TicketsNewRouteImport } from "./routes/tickets.new"
 
 const IndexRoute = IndexRouteImport.update({
   id: "/",
@@ -94,6 +95,11 @@ const TicketsTicketIdRoute = TicketsTicketIdRouteImport.update({
   path: "/$ticketId",
   getParentRoute: () => TicketsRoute,
 } as any)
+const TicketsNewRoute = TicketsNewRouteImport.update({
+  id: "/new",
+  path: "/new",
+  getParentRoute: () => TicketsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   "/": typeof IndexRoute
@@ -109,6 +115,7 @@ export interface FileRoutesByFullPath {
   "/knowledge/feedback": typeof KnowledgeFeedbackRoute
   "/knowledge/sandbox": typeof KnowledgeSandboxRoute
   "/tickets/$ticketId": typeof TicketsTicketIdRoute
+  "/tickets/new": typeof TicketsNewRoute
   "/tickets/": typeof TicketsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -124,6 +131,7 @@ export interface FileRoutesByTo {
   "/knowledge/feedback": typeof KnowledgeFeedbackRoute
   "/knowledge/sandbox": typeof KnowledgeSandboxRoute
   "/tickets/$ticketId": typeof TicketsTicketIdRoute
+  "/tickets/new": typeof TicketsNewRoute
   "/tickets": typeof TicketsIndexRoute
 }
 export interface FileRoutesById {
@@ -141,6 +149,7 @@ export interface FileRoutesById {
   "/knowledge_/feedback": typeof KnowledgeFeedbackRoute
   "/knowledge_/sandbox": typeof KnowledgeSandboxRoute
   "/tickets/$ticketId": typeof TicketsTicketIdRoute
+  "/tickets/new": typeof TicketsNewRoute
   "/tickets/": typeof TicketsIndexRoute
 }
 export interface FileRouteTypes {
@@ -159,6 +168,7 @@ export interface FileRouteTypes {
     | "/knowledge/feedback"
     | "/knowledge/sandbox"
     | "/tickets/$ticketId"
+    | "/tickets/new"
     | "/tickets/"
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -174,6 +184,7 @@ export interface FileRouteTypes {
     | "/knowledge/feedback"
     | "/knowledge/sandbox"
     | "/tickets/$ticketId"
+    | "/tickets/new"
     | "/tickets"
   id:
     | "__root__"
@@ -190,6 +201,7 @@ export interface FileRouteTypes {
     | "/knowledge_/feedback"
     | "/knowledge_/sandbox"
     | "/tickets/$ticketId"
+    | "/tickets/new"
     | "/tickets/"
   fileRoutesById: FileRoutesById
 }
@@ -308,16 +320,25 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof TicketsTicketIdRouteImport
       parentRoute: typeof TicketsRoute
     }
+    "/tickets/new": {
+      id: "/tickets/new"
+      path: "/new"
+      fullPath: "/tickets/new"
+      preLoaderRoute: typeof TicketsNewRouteImport
+      parentRoute: typeof TicketsRoute
+    }
   }
 }
 
 interface TicketsRouteChildren {
   TicketsTicketIdRoute: typeof TicketsTicketIdRoute
+  TicketsNewRoute: typeof TicketsNewRoute
   TicketsIndexRoute: typeof TicketsIndexRoute
 }
 
 const TicketsRouteChildren: TicketsRouteChildren = {
   TicketsTicketIdRoute: TicketsTicketIdRoute,
+  TicketsNewRoute: TicketsNewRoute,
   TicketsIndexRoute: TicketsIndexRoute,
 }
 

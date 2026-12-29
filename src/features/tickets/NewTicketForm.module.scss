@@ -1,0 +1,50 @@
+@use "../../styles/variables" as *;
+
+.form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+  max-width: 640px;
+
+  h1 {
+    margin: 0;
+    font-size: 1.6rem;
+  }
+
+  > div {
+    width: 100%;
+  }
+
+  label {
+    display: block;
+    margin-bottom: $space-xs;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  input,
+  textarea {
+    width: 100%;
+    padding: 10px 12px;
+    font: inherit;
+    border: 1px solid $color-border;
+    border-radius: $radius;
+    color: $color-text;
+    background: $color-surface;
+
+    &[aria-invalid="true"] {
+      border-color: $color-danger;
+    }
+  }
+
+  textarea {
+    resize: vertical;
+  }
+}
+
+.help {
+  margin: $space-xs 0 0;
+  font-size: 0.85rem;
+  color: $color-muted;
+}
