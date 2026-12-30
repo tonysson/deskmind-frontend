@@ -1,9 +1,12 @@
 import { CopyButton } from "../../components/CopyButton";
 import { ErrorPanel } from "../../components/ErrorPanel";
 import { Markdown } from "../../components/Markdown";
+import { formatDateTime } from "../../lib/format-date";
 import { countWords, splitAgentAnswer } from "./agent-format";
 import { STOP_MESSAGE, statusText } from "./agent-labels";
+import { AnswerRating } from "./AnswerRating";
 import { useAgentStream } from "./use-agent-stream";
+import { ratingOf, useSavedAnswer } from "./use-saved-answer";
 import styles from "./AgentAnswerCard.module.scss";
 
 // La colonne principale de la page ticket : la RÉPONSE proposée (4.10c).
@@ -11,8 +14,15 @@ import styles from "./AgentAnswerCard.module.scss";
 export function AgentAnswerCard({ ticketId }: { ticketId: string }) {
   const { data: view, error, isError, isFetching: streaming, start } = useAgentStream(ticketId);
 
+  // 9.5b-5 : rien en direct (page rechargée, ticket rouvert) ? On montre la dernière réponse gardée dans la base.
+  const live = streaming || isError || view !== undefined;
+  const { data: savedAnswer, isLoading: loadingSaved } = useSavedAnswer(ticketId, !live);
+  const saved = live ? null : (savedAnswer ?? null);
+
   // Le texte à montrer : la réponse finale (elle fait foi) ou, pendant le flux, le texte provisoire.
-  const text = view?.phase === "done" ? view.answer : streaming ? view?.liveText || null : null;
+  const text = saved ? saved.answer : view?.phase === "done" ? view.answer : streaming ? view?.liveText || null : null;
+  const finished = saved !== null || view?.phase === "done";
+  const answerId = saved?.id ?? (view?.phase === "done" ? view.answerId : null);
   const parts = text ? splitAgentAnswer(text) : null;
   const wordsOf = parts?.draft ?? text;
 
@@ -40,7 +50,7 @@ export function AgentAnswerCard({ ticketId }: { ticketId: string }) {
           </div>
         ) : !streaming && view ? (
           <p className={styles.empty}>Arrêté avant la fin.</p>
-        ) : !streaming ? (
+        ) : !streaming && !loadingSaved ? (
           // État vide : on dit quoi faire, avec l'action sous la main.
           <div className={styles.emptyState}>
             <p className={styles.empty}>L'assistant consulte le compte, les factures et la documentation, puis propose une réponse.</p>
@@ -51,9 +61,12 @@ export function AgentAnswerCard({ ticketId }: { ticketId: string }) {
         ) : null}
       </div>
 
-      {view?.phase === "done" && text && (
+      {/* 9.5b : key = une nouvelle réponse a ses propres boutons, sans l'avis de la précédente. */}
+      {answerId && <AnswerRating key={answerId} ticketId={ticketId} answerId={answerId} initial={saved && ratingOf(saved)} />}
+
+      {finished && text && (
         <footer className={styles.foot}>
-          <span className={styles.hint}>Relisez avant d'envoyer au client.</span>
+          <span className={styles.hint}>{saved && `Proposée le ${formatDateTime(saved.createdAt)}. `}Relisez avant d'envoyer au client.</span>
           <CopyButton text={parts?.draft ?? text} label={parts?.draft ? "Copier le brouillon" : "Copier"} className="button-primary" />
         </footer>
       )}

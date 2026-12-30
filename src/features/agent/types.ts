@@ -22,6 +22,7 @@ export type AgentStreamEvent =
       toolCalls: AgentToolCall[];
       turns: number;
       usage: { inputTokens: number; outputTokens: number };
+      answerId?: string; // 9.5b : pour noter cette réponse. Absent si elle n'a pas pu être enregistrée
     }
   | { type: "error"; message: string };
 
@@ -42,6 +43,7 @@ export interface AgentView {
   steps: ToolStep[];
   liveText: string; // le texte qui s'écrit (tour en cours). Provisoire : remplacé par answer au done
   answer: string | null;
+  answerId: string | null; // 9.5b
   stopReason: AgentStopReason | null;
   usage: { inputTokens: number; outputTokens: number } | null;
   elapsedMs: number | null; // mesuré par le FRONT : ce que l'utilisateur a réellement attendu

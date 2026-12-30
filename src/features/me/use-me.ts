@@ -7,7 +7,7 @@ export interface Me {
   tenantId: string;
   tenantName: string; // 8.3a : le nom à afficher ; tenantId reste pour le code
   role: "agent" | "team_lead" | "head_of_support" | "admin" | "operator";
-  permissions: { manageKnowledge: boolean; viewAiUsage: boolean; viewTenants: boolean }; // 8.3b : viewTenants
+  permissions: { manageKnowledge: boolean; viewAiUsage: boolean; viewAgentQuality: boolean; viewTenants: boolean }; // 8.3b : viewTenants ; 9.5c : viewAgentQuality
 }
 
 // La réponse ne change pas pendant la session : elle ne périme jamais (staleTime Infinity).

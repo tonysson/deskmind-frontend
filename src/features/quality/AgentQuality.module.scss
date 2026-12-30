@@ -1,0 +1,58 @@
+@use "../../styles/variables" as *;
+
+.muted,
+.note {
+  margin: 0;
+  font-size: 0.9rem;
+  color: $color-muted;
+}
+
+.note {
+  margin-top: $space-md;
+}
+
+.weeks {
+  margin: $space-lg 0 0;
+  padding: 0;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  list-style: none;
+  background: $color-surface;
+
+  li {
+    padding: 18px 24px;
+  }
+
+  li + li {
+    border-top: 1px solid $color-border;
+  }
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: $space-xs $space-md;
+
+  h2 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+}
+
+.bar {
+  height: 8px;
+  margin: 10px 0;
+  overflow: hidden;
+  border-radius: 4px;
+  background: $color-surface-sunken;
+
+  span {
+    display: block;
+    height: 100%;
+    border-radius: 4px;
+    background: $color-primary;
+  }
+}

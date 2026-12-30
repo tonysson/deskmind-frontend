@@ -1,0 +1,65 @@
+@use "../../styles/variables" as *;
+
+.section {
+  margin-top: $space-xl;
+
+  h2 {
+    margin: 0 0 $space-md;
+    font-size: 1.2rem;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: $color-muted;
+  }
+
+  ul {
+    display: grid;
+    gap: $space-md;
+    margin: 0 0 $space-md;
+    padding: 0;
+    list-style: none;
+  }
+
+  article {
+    padding: 18px 24px;
+    border: 1px solid $color-border;
+    border-radius: $radius-lg;
+    background: $color-surface;
+  }
+
+  h3 {
+    margin: 0 0 $space-xs;
+    font-size: 1rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  a {
+    color: $color-primary; // sinon, le bleu du navigateur, illisible en thème sombre
+  }
+
+  details {
+    margin-top: 12px;
+    font-size: 0.95rem;
+  }
+
+  summary {
+    width: fit-content;
+    font-size: 0.9rem;
+    color: $color-muted;
+    cursor: pointer;
+
+    &:hover {
+      color: $color-text;
+    }
+  }
+
+  // Dans la réponse, le texte garde sa couleur normale.
+  details p {
+    margin: 12px 0 0;
+    font-size: inherit;
+    color: $color-text;
+  }
+}

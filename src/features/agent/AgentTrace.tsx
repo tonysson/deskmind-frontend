@@ -5,6 +5,7 @@ import { formatDuration, groupByTurn, toolErrorCode } from "./agent-format";
 import { TOOL_LABEL } from "./agent-labels";
 import type { ToolStep } from "./types";
 import { useAgentStream } from "./use-agent-stream";
+import { useSavedAnswer } from "./use-saved-answer";
 import styles from "./AgentTrace.module.scss";
 
 const tokens = new Intl.NumberFormat("fr-FR"); // 5430 → « 5 430 »
@@ -22,7 +23,11 @@ function pretty(value: unknown): string {
 
 // La colonne de droite : CE QUE L'AGENT A FAIT, en frise (4.10c). C'est ici qu'on lance, relance ou arrête.
 export function AgentTrace({ ticketId }: { ticketId: string }) {
-  const { data: view, isFetching: streaming, start, stop } = useAgentStream(ticketId);
+  const { data: view, isFetching: streaming, isError, start, stop } = useAgentStream(ticketId);
+  // 9.5b-5 : une réponse relue dans la base n'a pas de trace. On le dit, au lieu de laisser croire que l'agent n'a rien fait.
+  const live = streaming || isError || view !== undefined;
+  const { data: savedAnswer } = useSavedAnswer(ticketId, !live);
+  const saved = !live && Boolean(savedAnswer);
   const queryClient = useQueryClient();
 
   // L'assistant a peut-être créé une demande (proposeRefund) : les listes de demandes en cache sont périmées.
@@ -46,7 +51,7 @@ export function AgentTrace({ ticketId }: { ticketId: string }) {
             </p>
           )}
         </div>
-        {streaming ? <button onClick={stop}>■ Stop</button> : <button onClick={start}>{view ? "Relancer" : "Assister"}</button>}
+        {streaming ? <button onClick={stop}>■ Stop</button> : <button onClick={start}>{view || saved ? "Relancer" : "Assister"}</button>}
       </header>
 
       {steps.length > 0 ? (
@@ -56,7 +61,7 @@ export function AgentTrace({ ticketId }: { ticketId: string }) {
           ))}
         </ol>
       ) : (
-        <p className={styles.empty}>{streaming ? "L'assistant réfléchit…" : "Aucun outil appelé pour l'instant."}</p>
+        <p className={styles.empty}>{streaming ? "L'assistant réfléchit…" : saved ? "Les étapes de cette réponse n'ont pas été gardées." : "Aucun outil appelé pour l'instant."}</p>
       )}
 
       {view?.usage && !streaming && (

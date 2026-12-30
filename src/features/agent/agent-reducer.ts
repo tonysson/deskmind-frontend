@@ -1,6 +1,6 @@
 import type { AgentView, AgentViewEvent } from "./types";
 
-export const initialAgentView: AgentView = { phase: "waiting", turn: 0, steps: [], liveText: "", answer: null, stopReason: null, usage: null, elapsedMs: null };
+export const initialAgentView: AgentView = { phase: "waiting", turn: 0, steps: [], liveText: "", answer: null, answerId: null, stopReason: null, usage: null, elapsedMs: null };
 
 // Fonction PURE : (état, événement) → nouvel état. Même principe que pour /ask.
 export function agentReducer(view: AgentView, event: AgentViewEvent): AgentView {
@@ -31,7 +31,7 @@ export function agentReducer(view: AgentView, event: AgentViewEvent): AgentView 
       };
     case "done":
       // Le done FAIT FOI : sa réponse a passé le contrôle de sortie du backend, pas les morceaux.
-      return { ...view, phase: "done", liveText: "", answer: event.answer, stopReason: event.stopReason, usage: event.usage };
+      return { ...view, phase: "done", liveText: "", answer: event.answer, answerId: event.answerId ?? null, stopReason: event.stopReason, usage: event.usage };
     case "elapsed":
       return { ...view, elapsedMs: event.ms };
     case "error":

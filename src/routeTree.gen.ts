@@ -15,6 +15,7 @@ import { Route as AskRouteImport } from "./routes/ask"
 import { Route as ClientsRouteImport } from "./routes/clients"
 import { Route as KnowledgeRouteImport } from "./routes/knowledge"
 import { Route as LoginRouteImport } from "./routes/login"
+import { Route as QualityRouteImport } from "./routes/quality"
 import { Route as TicketsRouteImport } from "./routes/tickets"
 import { Route as UsageRouteImport } from "./routes/usage"
 import { Route as ClientsTenantIdRouteImport } from "./routes/clients_.$tenantId"
@@ -53,6 +54,11 @@ const KnowledgeRoute = KnowledgeRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: "/login",
   path: "/login",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QualityRoute = QualityRouteImport.update({
+  id: "/quality",
+  path: "/quality",
   getParentRoute: () => rootRouteImport,
 } as any)
 const TicketsRoute = TicketsRouteImport.update({
@@ -108,6 +114,7 @@ export interface FileRoutesByFullPath {
   "/clients": typeof ClientsRoute
   "/knowledge": typeof KnowledgeRoute
   "/login": typeof LoginRoute
+  "/quality": typeof QualityRoute
   "/tickets": typeof TicketsRouteWithChildren
   "/usage": typeof UsageRoute
   "/clients/$tenantId": typeof ClientsTenantIdRoute
@@ -125,6 +132,7 @@ export interface FileRoutesByTo {
   "/clients": typeof ClientsRoute
   "/knowledge": typeof KnowledgeRoute
   "/login": typeof LoginRoute
+  "/quality": typeof QualityRoute
   "/usage": typeof UsageRoute
   "/clients/$tenantId": typeof ClientsTenantIdRoute
   "/knowledge/$documentId": typeof KnowledgeDocumentIdRoute
@@ -142,6 +150,7 @@ export interface FileRoutesById {
   "/clients": typeof ClientsRoute
   "/knowledge": typeof KnowledgeRoute
   "/login": typeof LoginRoute
+  "/quality": typeof QualityRoute
   "/tickets": typeof TicketsRouteWithChildren
   "/usage": typeof UsageRoute
   "/clients_/$tenantId": typeof ClientsTenantIdRoute
@@ -161,6 +170,7 @@ export interface FileRouteTypes {
     | "/clients"
     | "/knowledge"
     | "/login"
+    | "/quality"
     | "/tickets"
     | "/usage"
     | "/clients/$tenantId"
@@ -178,6 +188,7 @@ export interface FileRouteTypes {
     | "/clients"
     | "/knowledge"
     | "/login"
+    | "/quality"
     | "/usage"
     | "/clients/$tenantId"
     | "/knowledge/$documentId"
@@ -194,6 +205,7 @@ export interface FileRouteTypes {
     | "/clients"
     | "/knowledge"
     | "/login"
+    | "/quality"
     | "/tickets"
     | "/usage"
     | "/clients_/$tenantId"
@@ -212,6 +224,7 @@ export interface RootRouteChildren {
   ClientsRoute: typeof ClientsRoute
   KnowledgeRoute: typeof KnowledgeRoute
   LoginRoute: typeof LoginRoute
+  QualityRoute: typeof QualityRoute
   TicketsRoute: typeof TicketsRouteWithChildren
   UsageRoute: typeof UsageRoute
   ClientsTenantIdRoute: typeof ClientsTenantIdRoute
@@ -262,6 +275,13 @@ declare module "@tanstack/react-router" {
       path: "/login"
       fullPath: "/login"
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/quality": {
+      id: "/quality"
+      path: "/quality"
+      fullPath: "/quality"
+      preLoaderRoute: typeof QualityRouteImport
       parentRoute: typeof rootRouteImport
     }
     "/tickets": {
@@ -352,6 +372,7 @@ const rootRouteChildren: RootRouteChildren = {
   ClientsRoute: ClientsRoute,
   KnowledgeRoute: KnowledgeRoute,
   LoginRoute: LoginRoute,
+  QualityRoute: QualityRoute,
   TicketsRoute: TicketsRouteWithChildren,
   UsageRoute: UsageRoute,
   ClientsTenantIdRoute: ClientsTenantIdRoute,

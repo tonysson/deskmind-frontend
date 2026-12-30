@@ -88,6 +88,12 @@ function Shell() {
                   Base de connaissances
                 </Link>
               )}
+              {/* 9.5c */}
+              {permissions?.viewAgentQuality && (
+                <Link to="/quality" activeProps={{ className: styles.active }}>
+                  Qualité
+                </Link>
+              )}
               {/* 7.6 */}
               {permissions?.viewAiUsage && (
                 <Link to="/usage" activeProps={{ className: styles.active }}>
