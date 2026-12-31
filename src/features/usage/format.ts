@@ -4,7 +4,11 @@ import type { AiService, DailyCost, MonthlyAiUsage } from "./use-ai-usage";
 // \u00a0 = espace insécable : le « $ » ne passe jamais seul à la ligne.
 const small = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 4, maximumFractionDigits: 4 });
 const large = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-export const formatDollars = (value: number) => `${(value > 0 && value < 0.1 ? small : large).format(value)}\u00a0$`;
+const tiny = new Intl.NumberFormat("fr-FR", { maximumSignificantDigits: 2 }); // 0,000031 : sinon on lirait « 0,0000 $ »
+export function formatDollars(value: number): string {
+  const format = value > 0 && value < 0.0001 ? tiny : value > 0 && value < 0.1 ? small : large;
+  return `${format.format(value)}\u00a0$`;
+}
 
 // « < 1 % » plutôt que « 0 % » : 0 % voudrait dire « rien dépensé ».
 export function formatPercent(share: number): string {

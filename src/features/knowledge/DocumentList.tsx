@@ -1,30 +1,23 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Check, FileText, GitBranch, Search } from "lucide-react";
+import { FileText, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ErrorPanel } from "../../components/ErrorPanel";
 import { Pager } from "../../components/Pager";
+import { Skeleton } from "../../components/Skeleton";
 import { formatDateTime } from "../../lib/format-date";
 import { useDebouncedValue } from "../../lib/use-debounced-value";
 import { DocumentActions } from "./DocumentActions";
-import { FILTER_LABEL, PUBLICATION_HINT, PUBLICATION_LABEL, STATUS_LABEL } from "./format";
+import { PublicationBadge, StatusBadge } from "./DocumentBadges";
+import { FILTER_LABEL } from "./format";
 import type { KnowledgeSearch } from "./knowledge-search";
 import { DOCUMENT_FILTERS, type DocumentFilter, type KnowledgeDocument } from "./types";
 import { useDocuments } from "./use-documents";
-import styles from "./Knowledge.module.scss";
+import styles from "./Documents.module.scss";
 
-function PublicationBadge({ doc }: { doc: KnowledgeDocument }) {
-  return (
-    <span className={`${styles.badge} ${styles[doc.publication]}`} title={PUBLICATION_HINT[doc.publication]}>
-      {doc.publication === "published" && <Check size={14} aria-hidden="true" />}
-      {doc.publication === "repository" && <GitBranch size={14} aria-hidden="true" />}
-      {PUBLICATION_LABEL[doc.publication]}
-    </span>
-  );
-}
-
+// Une ligne du tableau, ou une carte si la place manque : c'est le SCSS qui choisit.
 function DocumentRow({ doc }: { doc: KnowledgeDocument }) {
   return (
-    <tr>
+    <tr className={styles.row}>
       <th scope="row">
         <div className={styles.docCell}>
           {/* Icône teintée pour un document importé par le web, grise pour le dépôt Git. */}
@@ -41,20 +34,21 @@ function DocumentRow({ doc }: { doc: KnowledgeDocument }) {
         </div>
       </th>
       <td>
-        <span className={`${styles.badge} ${styles.dot} ${styles[doc.status]}`}>{STATUS_LABEL[doc.status]}</span>
+        <StatusBadge status={doc.status} />
         {(doc.status === "failed" || doc.status === "rejected") && doc.error && <p className={styles.error}>{doc.error}</p>}
       </td>
-      <td className={styles.number}>{doc.chunkCount ?? "–"}</td>
+      <td className={`${styles.number} ${doc.chunkCount === null ? styles.noChunks : ""}`}>{doc.chunkCount ?? "–"}</td>
       <td>
-        <PublicationBadge doc={doc} />
+        <PublicationBadge publication={doc.publication} />
         {doc.publishedBy && <span className={styles.by}>par {doc.publishedBy}</span>}
+        {/* 5.5d : visible dès la liste, pour que le relecteur sache où regarder avant d'ouvrir le document. */}
         {doc.review && doc.review.flags.length > 0 && <span className={styles.reviewCount}>{doc.review.flags.length} à vérifier</span>}
       </td>
-      <td>
+      <td className={styles.updated}>
         <span className={styles.date}>{formatDateTime(doc.updatedAt)}</span>
         <span className={styles.by}>{doc.uploadedBy}</span>
       </td>
-      <td>
+      <td className={styles.actionsCell}>
         <DocumentActions doc={doc} />
       </td>
     </tr>
@@ -121,7 +115,9 @@ export function DocumentList({ search }: { search: KnowledgeSearch }) {
       </header>
 
       {isPending ? (
-        <p className={styles.empty}>Chargement…</p>
+        <div className={styles.loading}>
+          <Skeleton label="Chargement des documents…" rows={8} />
+        </div>
       ) : isError ? (
         <div className={styles.empty}>
           <ErrorPanel error={error} onRetry={() => refetch()} />
@@ -141,27 +137,25 @@ export function DocumentList({ search }: { search: KnowledgeSearch }) {
       ) : (
         <>
           {/* Pendant le chargement de la page suivante, l'ancienne reste affichée, légèrement estompée. */}
-          <div className={`${styles.tableWrap} ${isPlaceholderData ? styles.stale : ""}`}>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th scope="col">Document</th>
-                  <th scope="col">Indexation</th>
-                  <th scope="col" className={styles.number}>Chunks</th>
-                  <th scope="col">Fiabilité</th>
-                  <th scope="col">Mis à jour</th>
-                  <th scope="col">
-                    <span className="visually-hidden">Actions</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.items.map((doc) => (
-                  <DocumentRow key={doc.id} doc={doc} />
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <table className={`${styles.table} ${isPlaceholderData ? styles.stale : ""}`}>
+            <thead>
+              <tr>
+                <th scope="col">Document</th>
+                <th scope="col">Indexation</th>
+                <th scope="col" className={styles.number}>Chunks</th>
+                <th scope="col">Fiabilité</th>
+                <th scope="col">Mis à jour</th>
+                <th scope="col">
+                  <span className="visually-hidden">Actions</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.items.map((doc) => (
+                <DocumentRow key={doc.id} doc={doc} />
+              ))}
+            </tbody>
+          </table>
           {/* Des liens vers une URL (curseur dedans) : F5 et Précédent du navigateur retrouvent la même page. */}
           <Pager
             offset={data.offset}

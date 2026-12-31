@@ -1,32 +1,71 @@
 @use "../styles/variables" as *;
 
 .panel {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
   margin-top: $space-md;
-  padding: $space-sm $space-md;
-  border: 1px dashed $color-danger;
-  border-radius: $radius;
+  padding: $space-md;
+  border: 1px solid color-mix(in srgb, #{$color-danger} 28%, $color-border);
+  border-radius: $radius-lg;
+  text-align: left; // même dans une zone centrée (liste vide)
   color: $color-text;
+  background: $color-surface;
+  box-shadow: $shadow-card;
+  animation: arrive 0.35s $ease-out;
 
+  @include from-tablet {
+    padding: 20px;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  color: $color-danger;
+  background: color-mix(in srgb, #{$color-danger} 12%, transparent);
+}
+
+.text {
   p {
-    margin: 4px 0;
+    margin: 0;
   }
 
   button {
-    margin-top: $space-sm;
+    display: inline-flex;
+    align-items: center;
+    gap: $space-sm;
+    margin-top: 14px;
   }
 }
 
 .title {
   font-weight: 600;
-  color: $color-danger;
 }
 
 .detail {
-  font-size: 0.9rem;
+  font-size: 0.92rem;
+  color: $color-muted;
 }
 
+// Un identifiant à recopier pour le support : discret, et il passe à la ligne s'il est long.
 .ref {
+  font-family: $font-mono;
   font-size: 0.75rem;
+  overflow-wrap: anywhere;
   color: $color-muted;
-  font-family: ui-monospace, monospace;
+
+  .text & {
+    margin-top: $space-sm;
+  }
 }

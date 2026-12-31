@@ -1,0 +1,339 @@
+@use "../styles/variables" as *;
+
+// Téléphone d'abord : le nom en haut de la page, le menu fixé en bas, sous le pouce.
+// env(safe-area-inset-…) : la place prise par l'encoche et la barre d'accueil des téléphones (0 ailleurs).
+.header {
+  position: relative;
+  z-index: 20; // au-dessus de la page qui défile
+  padding: 12px $space-md 0;
+
+  // Tablette et bureau : une colonne à gauche, qui reste en place quand la page défile.
+  @include from-tablet {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: $space-lg;
+    height: 100dvh;
+    padding: $space-md $space-sm;
+    padding-left: calc(#{$space-sm} + env(safe-area-inset-left));
+    overflow-y: auto; // téléphone couché : le menu est plus haut que l'écran
+    border-right: 1px solid $color-border;
+    background: color-mix(in srgb, #{$color-surface} 70%, transparent);
+  }
+
+  @include from-desktop {
+    padding-inline: 12px;
+  }
+}
+
+// Le logo : un carré d'encre avec une pastille sarcelle, puis le nom.
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: $touch-target;
+  font-size: 1.2rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: $color-text;
+  text-decoration: none;
+
+  @include from-tablet {
+    align-self: center;
+  }
+
+  @include from-desktop {
+    align-self: stretch;
+    padding-left: 10px;
+  }
+}
+
+// Tablette : la colonne est étroite, le logo suffit.
+.name {
+  @include from-tablet {
+    display: none;
+  }
+
+  @include from-desktop {
+    display: inline;
+  }
+}
+
+.logo {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: $color-feature;
+
+  &::after {
+    content: "";
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: $color-primary-dot;
+  }
+}
+
+.nav {
+  position: fixed;
+  inset: auto 0 0;
+  display: flex;
+  height: calc(#{$nav-height} + env(safe-area-inset-bottom));
+  padding: 0 $space-sm env(safe-area-inset-bottom);
+  border-top: 1px solid $color-border;
+  // Verre dépoli : la page se devine derrière.
+  background: color-mix(in srgb, #{$color-surface} 82%, transparent);
+  backdrop-filter: blur(16px) saturate(1.6);
+
+  @include from-tablet {
+    position: static;
+    flex: 1 0 auto;
+    flex-direction: column;
+    gap: $space-xs;
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    backdrop-filter: none;
+  }
+}
+
+// Une entrée : icône au-dessus, mot court en dessous. Sur bureau : icône à gauche, nom complet à droite.
+.link,
+.moreButton {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 6px 2px;
+  border: 0;
+  border-radius: $radius;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: $color-muted;
+  background: none;
+  text-decoration: none;
+  transition: color $duration, background $duration;
+
+  &:hover {
+    color: $color-text;
+  }
+
+  @include from-tablet {
+    flex: none;
+    min-height: 60px;
+  }
+}
+
+.link {
+  @include from-tablet {
+    &:hover {
+      background: color-mix(in srgb, #{$color-text} 5%, transparent);
+    }
+  }
+
+  @include from-desktop {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 10px;
+    min-height: 42px;
+    padding: 8px 12px;
+    font-size: 0.9rem;
+    white-space: nowrap;
+
+    svg {
+      width: 20px;
+      height: 20px;
+    }
+  }
+
+  &.active {
+    color: $color-primary;
+
+    @include from-tablet {
+      background: color-mix(in srgb, #{$color-primary} 10%, transparent);
+    }
+  }
+}
+
+.label {
+  display: none;
+
+  @include from-desktop {
+    display: inline;
+  }
+}
+
+.short {
+  @include from-desktop {
+    display: none;
+  }
+}
+
+// Le trait sarcelle de la page actuelle. view-transition-name = « c'est le même objet avant et après la navigation » :
+// le navigateur le fait donc glisser d'une entrée à l'autre.
+.marker {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 14px);
+  width: 28px;
+  height: 3px;
+  border-radius: 3px;
+  background: $color-primary-dot;
+  view-transition-name: nav-marker;
+
+  @include from-tablet {
+    top: calc(50% - 12px);
+    left: 0;
+    width: 3px;
+    height: 24px;
+  }
+}
+
+// Le compteur de Validations : sur le coin de l'icône, ou au bout de la ligne sur bureau.
+.count {
+  position: absolute;
+  top: 4px;
+  left: calc(50% + 6px);
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  font-family: $font-mono;
+  font-size: 0.7rem;
+  line-height: 18px;
+  text-align: center;
+  color: $color-on-primary;
+  background: $color-primary-fill;
+
+  @include from-desktop {
+    position: static;
+    margin-left: auto;
+  }
+}
+
+.moreButton {
+  @include from-tablet {
+    display: none;
+  }
+
+  // La page actuelle est rangée dans le panneau : « Plus » prend la couleur à sa place.
+  .nav:has(.more .active) & {
+    color: $color-primary;
+  }
+}
+
+// La suite du menu. Téléphone : un panneau qui monte du bas (popover). Ailleurs : elle prolonge simplement la colonne.
+.more {
+  inset: auto $space-sm calc(#{$nav-height} + #{$space-sm} + env(safe-area-inset-bottom));
+  width: auto;
+  margin: 0;
+  padding: $space-sm;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  color: inherit;
+  background: $color-surface;
+  box-shadow: $shadow-popover;
+  opacity: 0;
+  transform: translateY(24px);
+  // allow-discrete : laisse l'animation de sortie se finir avant de cacher le panneau.
+  transition:
+    opacity $duration,
+    transform 0.3s $ease-out,
+    display 0.3s allow-discrete,
+    overlay 0.3s allow-discrete;
+
+  &:popover-open {
+    opacity: 1;
+    transform: none;
+
+    // D'où il part quand il s'ouvre.
+    @starting-style {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+  }
+
+  &::backdrop {
+    background: rgb(0 0 0 / 30%);
+  }
+
+  // Dans le panneau, chaque entrée est une ligne, avec son nom complet.
+  .link {
+    @media (width < #{$tablet}) {
+      flex-direction: row;
+      justify-content: flex-start;
+      gap: 14px;
+      min-height: 52px;
+      padding: 8px 14px;
+      font-size: 1rem;
+
+      .short {
+        display: none;
+      }
+
+      .label {
+        display: inline;
+      }
+
+      .marker {
+        top: calc(50% - 12px);
+        left: 0;
+        width: 3px;
+        height: 24px;
+      }
+    }
+  }
+
+  @include from-tablet {
+    position: static;
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    gap: $space-xs;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    opacity: 1;
+    overflow: visible;
+    transform: none;
+    transition: none;
+  }
+}
+
+// Thème et déconnexion, l'un SOUS l'autre : en bas du panneau, ou tout en bas de la colonne.
+.account {
+  display: grid;
+  gap: $space-sm;
+  margin-top: $space-sm;
+  padding-top: $space-sm;
+  border-top: 1px solid $color-border;
+
+  &:first-child {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0; // rien au-dessus dans le panneau : pas de filet
+  }
+
+  @include from-tablet {
+    justify-items: center;
+
+    &,
+    &:first-child {
+      margin-top: auto;
+    }
+  }
+
+  @include from-desktop {
+    justify-items: stretch;
+  }
+}

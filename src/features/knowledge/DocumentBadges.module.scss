@@ -1,0 +1,73 @@
+@use "../../styles/variables" as *;
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  white-space: nowrap;
+  color: $color-muted;
+  background: $color-surface-sunken;
+}
+
+// Le point coloré devant le statut d'indexation.
+.dot::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentcolor;
+}
+
+// ---------- Statut d'indexation ----------
+.queued,
+.processing {
+  color: $color-primary;
+  background: $color-primary-soft;
+}
+
+// Le travail est en cours : une onde part du point, en boucle.
+.processing::before {
+  animation: wave 1.4s ease-out infinite;
+}
+
+@keyframes wave {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, currentcolor 60%, transparent);
+  }
+
+  to {
+    box-shadow: 0 0 0 9px transparent;
+  }
+}
+
+.indexed {
+  color: $color-success;
+  background: $color-success-soft;
+}
+
+.failed {
+  color: $color-danger;
+  background: color-mix(in srgb, #{$color-danger} 12%, transparent);
+}
+
+// « Refusé » est une DÉCISION (le document a été lu), pas une panne : pastille pleine.
+.rejected {
+  color: $color-on-primary;
+  background: $color-danger;
+}
+
+// ---------- Fiabilité ----------
+// « Publié » plein (l'état final, rassurant), « À relire » attire l'œil (une action attend).
+.published {
+  color: $color-on-primary;
+  background: $color-primary;
+}
+
+.pending_review {
+  color: $color-warning-text;
+  background: $color-warning-soft;
+}

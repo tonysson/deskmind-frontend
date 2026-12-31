@@ -1,44 +1,82 @@
 @use "../../styles/variables" as *;
 
+// Téléphone : le titre, puis les filtres sur toute la largeur. Ensuite : sur une ligne.
 .toolbar {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
   gap: $space-md;
   margin-bottom: $space-lg;
 
   h1 {
     margin: 0;
-    font-size: 2.2rem;
+    font-size: 1.7rem;
     font-weight: 650;
+  }
+
+  @include from-tablet {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+
+    h1 {
+      font-size: 2.2rem;
+    }
   }
 }
 
-// 4.10 : les filtres en onglets « segmentés », comme la barre du haut.
+// Les filtres « segmentés » : un creux gris, et UNE pastille blanche qui glisse sous le filtre choisi.
 .filters {
-  display: flex;
-  gap: 2px;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr); // trois cases égales : la pastille avance d'une case à la fois
   padding: 4px;
   border-radius: 12px;
   background: $color-surface-sunken;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 4px auto 4px 4px;
+    width: calc((100% - 8px) / 3);
+    border-radius: 9px;
+    background: $color-surface;
+    box-shadow: $shadow-card;
+    transition: transform 0.3s $ease-out;
+  }
+
+  // :has() : la pastille regarde quel filtre porte .selected.
+  &:has(:nth-child(2).selected)::before {
+    transform: translateX(100%);
+  }
+
+  &:has(:nth-child(3).selected)::before {
+    transform: translateX(200%);
+  }
 }
 
 // Les filtres sont des liens (ils changent l'URL).
 .filter {
-  padding: 6px 14px;
+  position: relative; // au-dessus de la pastille
+  display: grid;
+  place-items: center;
+  min-height: $touch-target;
+  padding: 0 14px;
   border-radius: 9px;
   color: $color-muted;
   text-decoration: none;
+  transition: color $duration;
 
   &:hover {
     color: $color-text;
+  }
+
+  @include from-desktop {
+    min-height: 34px;
   }
 }
 
 .selected {
   color: $color-text;
-  background: $color-surface;
-  box-shadow: $shadow-card;
 }
 
 .list {
@@ -54,14 +92,86 @@
 }
 
 .card {
-  padding: 22px 24px;
+  padding: 18px;
   border: 1px solid $color-border;
   border-radius: $radius-lg;
   background: $color-surface;
   box-shadow: $shadow-card;
+  transition:
+    border-color 0.3s,
+    background 0.3s;
+  animation: arrive 0.4s $ease-out backwards;
+
+  @include from-tablet {
+    padding: 22px 24px;
+  }
+
+  // À l'arrivée, les cartes montent l'une après l'autre.
+  @for $i from 2 through 5 {
+    &:nth-child(#{$i}) {
+      animation-delay: #{($i - 1) * 0.06}s;
+    }
+  }
 
   p {
     margin: 4px 0;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+// La décision vient d'être prise : la carte prend sa couleur, et la pastille « saute ».
+.decided {
+  &.approved {
+    border-color: $color-success;
+    background: color-mix(in srgb, #{$color-success} 7%, #{$color-surface});
+  }
+
+  &.rejected {
+    border-color: $color-danger;
+    background: color-mix(in srgb, #{$color-danger} 6%, #{$color-surface});
+  }
+
+  .badge {
+    animation: pop 0.35s $ease-out;
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.5);
+  }
+
+  60% {
+    transform: scale(1.2);
+  }
+}
+
+// Dans la file : on lit la décision (0,5 s), puis la carte part à droite. La même durée que LEAVE_MS dans ApprovalCard.tsx.
+.leaving {
+  animation: leave 0.9s $ease-out forwards;
+
+  // Animations réduites : la carte garde sa couleur, puis disparaît, sans glisser.
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes leave {
+  0%,
+  55% {
+    opacity: 1;
+    transform: none;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateX(80px);
   }
 }
 
@@ -69,6 +179,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: $space-sm;
   margin-bottom: $space-sm;
 }
 
@@ -138,11 +249,23 @@
   }
 }
 
+// Téléphone : deux gros boutons, moitié-moitié. Ensuite : à droite, à leur taille.
 .buttons {
   display: flex;
-  justify-content: flex-end;
   gap: $space-sm;
   margin-top: $space-sm;
+
+  button {
+    flex: 1;
+  }
+
+  @include from-tablet {
+    justify-content: flex-end;
+
+    button {
+      flex: none;
+    }
+  }
 }
 
 .approve {
@@ -151,8 +274,23 @@
   border-color: $color-primary-fill;
 }
 
-.error {
-  color: $color-danger;
+// La file est vide : une bonne nouvelle, pas une erreur.
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 12vh $space-md;
+  text-align: center;
+  color: $color-muted;
+  animation: arrive 0.4s $ease-out;
+
+  svg {
+    color: $color-primary;
+  }
+
+  p {
+    margin: 0;
+  }
 }
 
 // 5.2d-2 : le pied de pagination, dans une carte comme le reste de la page.
@@ -167,6 +305,7 @@
     border-top: 0;
   }
 
+  // Une seule page : Pager ne rend rien → pas de cadre vide.
   &:empty {
     display: none;
   }

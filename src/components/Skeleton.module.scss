@@ -1,0 +1,50 @@
+@use "../styles/variables" as *;
+
+.skeleton {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: $space-md 0;
+  // Un chargement très court ne montre rien : les barres n'apparaissent qu'après 0,15 s, sans clignoter.
+  animation: appear 0.25s 0.15s backwards;
+}
+
+.bar {
+  height: 16px;
+  border-radius: 8px;
+  // Un reflet clair traverse la barre de gauche à droite.
+  background: linear-gradient(90deg, transparent 30%, color-mix(in srgb, #{$color-surface} 70%, transparent) 50%, transparent 70%)
+    color-mix(in srgb, #{$color-text} 11%, transparent);
+  background-size: 300% 100%;
+  animation: shine 1.6s linear infinite;
+
+  // Des longueurs différentes, comme un vrai texte.
+  &:nth-of-type(3n) {
+    width: 92%;
+  }
+
+  &:nth-of-type(3n + 1) {
+    width: 64%;
+  }
+
+  &:nth-of-type(3n + 2) {
+    width: 78%;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes shine {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
+}

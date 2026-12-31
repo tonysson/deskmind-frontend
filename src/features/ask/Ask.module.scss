@@ -1,209 +1,25 @@
 @use "../../styles/variables" as *;
 
-// 5.9c-3 : la page, comme une messagerie. Elle remplit EXACTEMENT l'espace sous la barre du haut :
+// 5.9c-3 : la page, comme une messagerie. Elle remplit EXACTEMENT la place à côté du menu :
 // ce n'est plus la page qui défile, mais la liste et le fil, chacun de leur côté.
+// Téléphone et tablette : la barre des conversations, puis le fil. Bureau : la liste à gauche, le fil à droite.
 .page {
   grid-column: 1 / -1; // toute la largeur du shell
   display: grid;
-  grid-template-columns: 280px minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   contain: size; // sa hauteur ne dépend pas de son contenu : une longue conversation ne l'agrandit pas
-}
 
-.sidebar {
-  border-right: 1px solid $color-border;
-  background: color-mix(in srgb, #{$color-surface-sunken} 75%, #{$color-background});
+  @include from-desktop {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: 280px minmax(0, 1fr);
+  }
 }
 
 .main {
   display: flex;
   flex-direction: column;
-}
-
-// --- La colonne de gauche ---
-
-.conversations {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  padding: 14px 0 0;
-
-  h2 {
-    margin: 18px 22px 6px;
-    font-size: 0.82rem;
-    font-weight: 500;
-    letter-spacing: 0;
-    color: $color-muted;
-  }
-
-  ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  button {
-    width: 100%;
-    padding: 8px 12px;
-    border-color: transparent;
-    font-size: 0.9rem;
-    text-align: left;
-    background: transparent;
-
-    &:hover:not(:disabled) {
-      border-color: transparent;
-      background: $color-surface-sunken;
-    }
-
-    // Bloqué pendant une réponse, mais toujours lisible : toute la colonne ne doit pas pâlir à chaque question.
-    &:disabled {
-      opacity: 1;
-    }
-
-    // La conversation affichée à droite : en relief, comme le ticket ouvert.
-    &[aria-current="true"] {
-      border-color: $color-border;
-      background: $color-surface;
-      box-shadow: $shadow-card;
-    }
-  }
-
-  // 5.9c-4 : le « ⋯ », posé sur la ligne. Visible au survol, au clavier, menu ouvert, ou sur la conversation affichée.
-  li {
-    position: relative;
-  }
-
-  li > button:first-child {
-    padding-right: 42px;
-  }
-
-  .menuButton {
-    position: absolute;
-    top: 50%;
-    right: 8px;
-    display: grid;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    padding: 0;
-    border-radius: 8px;
-    color: $color-muted;
-    opacity: 0;
-    transform: translateY(-50%);
-
-    &:hover:not(:disabled) {
-      color: $color-text;
-      background: color-mix(in srgb, #{$color-text} 8%, transparent);
-    }
-  }
-
-  li:hover .menuButton:not(:disabled),
-  .menuButton:focus-visible,
-  .menuButton[data-state="open"],
-  [aria-current="true"] + .menuButton:not(:disabled) {
-    opacity: 1;
-  }
-
-  // Écran tactile : pas de survol, donc toujours visible.
-  @media (hover: none) {
-    .menuButton:not(:disabled) {
-      opacity: 1;
-    }
-  }
-
-  .newConversation {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    width: auto;
-    margin: 0 10px;
-  }
-
-  .loadMore {
-    color: $color-muted;
-  }
-
-  .empty {
-    padding: 0 12px;
-  }
-}
-
-.scroll {
-  flex: 1;
-  min-height: 0; // sans lui, un enfant flex refuse de devenir plus petit que son contenu : rien ne défilerait
-  padding: 2px 10px 14px;
-  overflow-y: auto;
-}
-
-.conversationTitle {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-// Le menu est rendu à la fin de <body> (portail) : la liste, qui défile, ne peut pas le couper.
-.menu {
-  z-index: 10;
-  min-width: 170px;
-  padding: 5px;
-  border: 1px solid $color-border;
-  border-radius: 12px;
-  background: $color-surface;
-  box-shadow: $shadow-popover;
-}
-
-.menuDanger {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  font-size: 0.9rem;
-  color: $color-danger;
-  cursor: pointer;
-
-  // data-highlighted : posé par Radix, à la souris comme au clavier.
-  &[data-highlighted] {
-    outline: none;
-    background: color-mix(in srgb, #{$color-danger} 10%, transparent);
-  }
-}
-
-.dialog {
-  width: min(420px, calc(100vw - 32px));
-  padding: $space-lg;
-  border: 1px solid $color-border;
-  border-radius: $radius-lg;
-  color: $color-text;
-  background: $color-surface;
-  box-shadow: $shadow-popover;
-
-  &::backdrop {
-    background: rgb(0 0 0 / 45%);
-  }
-
-  h2 {
-    margin: 0 0 $space-sm;
-    font-size: 1.15rem;
-  }
-
-  p {
-    margin: 0 0 $space-md;
-    overflow-wrap: anywhere;
-  }
-}
-
-.dialogActions {
-  display: flex;
-  justify-content: flex-end;
-  gap: $space-sm;
-
-  .danger {
-    color: #fff;
-    border-color: $color-danger;
-    background: $color-danger;
-  }
+  min-height: 0;
 }
 
 // --- La colonne de droite : l'accueil ---
@@ -211,14 +27,25 @@
 .intro {
   width: 100%;
   max-width: calc(720px + 2 * #{$space-lg});
-  margin: 0 auto;
-  padding: 14vh $space-lg 28px;
+  margin: auto; // téléphone : au milieu de la place libre, le champ reste en bas sous le pouce
+  padding: $space-md;
+  text-align: center;
+
+  @include from-desktop {
+    margin: 0 auto;
+    padding: 14vh $space-lg 28px;
+    text-align: left;
+  }
 
   h1 {
     margin: 0 0 4px;
-    font-size: 2.15rem;
+    font-size: 1.7rem;
     font-weight: 700;
     line-height: 1.25;
+
+    @include from-tablet {
+      font-size: 2.15rem;
+    }
   }
 
   p {
@@ -244,7 +71,11 @@
   width: 100%;
   max-width: calc(720px + 2 * #{$space-lg});
   margin: 0 auto auto; // conversation courte : elle commence en haut
-  padding: $space-lg $space-lg $space-md;
+  padding: $space-md;
+
+  @include from-tablet {
+    padding: $space-lg $space-lg $space-md;
+  }
 }
 
 .exchange {
@@ -259,13 +90,14 @@
   margin-bottom: 20px;
 
   p {
-    max-width: 80%;
+    max-width: 85%;
     margin: 0;
     padding: 10px 16px;
-    border-radius: 16px;
+    border-radius: 18px 18px 4px; // le coin serré « montre » qui parle
     white-space: pre-wrap; // garde les retours à la ligne de l'agent
     overflow-wrap: anywhere;
-    background: $color-surface-sunken;
+    color: $color-on-primary;
+    background: $color-primary-fill;
   }
 }
 
@@ -276,22 +108,100 @@
   color: $color-muted;
 }
 
-// L'étape en cours : elle respire doucement, pour montrer que ça travaille.
+// L'étape en cours : trois points qui sautent, comme quand quelqu'un écrit dans une messagerie.
 .phase {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   margin: 0;
   color: $color-muted;
-  animation: breathe 1.6s ease-in-out infinite;
 }
 
-@keyframes breathe {
-  50% {
-    opacity: 0.45;
+.dots {
+  display: flex;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 14px 14px 14px 4px;
+  background: $color-surface-sunken;
+
+  span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: $color-primary-dot;
+    animation: bounce 1.2s ease-in-out infinite;
+  }
+
+  // Chacun part un peu après le précédent.
+  span:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+
+  span:nth-child(3) {
+    animation-delay: 0.3s;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .phase {
-    animation: none;
+@keyframes bounce {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+
+  30% {
+    transform: translateY(-5px);
+  }
+}
+
+// Un échange de la session (pas une conversation relue) : la bulle part du champ et monte à sa place,
+// puis les sources arrivent l'une après l'autre.
+.live {
+  .question {
+    animation: send 0.4s $ease-out backwards;
+  }
+
+  .sources li {
+    animation: arrive 0.4s $ease-out backwards;
+  }
+
+  @for $i from 2 through 6 {
+    .sources li:nth-child(#{$i}) {
+      animation-delay: #{($i - 1) * 0.08}s;
+    }
+  }
+}
+
+@keyframes send {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.96);
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+// La réponse s'écrit : un curseur clignote au bout du dernier paragraphe.
+.writing .answer > div > p:last-child::after {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 1.05em;
+  margin-left: 3px;
+  border-radius: 2px;
+  vertical-align: text-bottom;
+  background: $color-primary-dot;
+  animation: blink 1s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
   }
 }
 
@@ -384,13 +294,6 @@
 
   input {
     flex: 1;
-    min-width: 0;
-    padding: 8px 12px;
-    border: 1px solid $color-border;
-    border-radius: $radius;
-    font: inherit;
-    color: inherit;
-    background: $color-background;
   }
 }
 
@@ -405,17 +308,23 @@
   width: 100%;
   max-width: calc(720px + 2 * #{$space-lg});
   margin: 0 auto;
-  padding: 0 $space-lg $space-md;
+  padding: 0 12px 12px;
+
+  @include from-tablet {
+    padding: 0 $space-lg $space-md;
+  }
 }
 
-// À l'accueil, le champ est plus haut : il invite à écrire.
+// À l'accueil, sur bureau, le champ est plus haut : il invite à écrire.
 .intro + .composer textarea {
-  min-height: 74px;
+  @include from-desktop {
+    min-height: 74px;
+  }
 }
 
 .disclaimer {
-  margin: 10px 0 0;
-  font-size: 0.8rem;
+  margin: 8px 0 0;
+  font-size: 0.75rem;
   text-align: center;
   color: $color-muted;
 }
@@ -430,27 +339,29 @@
   border-radius: $radius-lg;
   background: $color-surface;
   box-shadow: $shadow-card;
+  transition:
+    border-color $duration,
+    box-shadow 0.3s $ease-out;
 
+  // Le champ s'allume quand on écrit.
   &:focus-within {
     border-color: $color-primary;
+    box-shadow: 0 0 0 4px color-mix(in srgb, #{$color-primary-dot} 18%, transparent), $shadow-card;
   }
 
+  // Ici, le cadre est la carte : le champ lui-même n'en a pas, même actif ou en erreur.
   textarea {
+    min-height: 0;
+    max-height: 240px;
     padding: 0 10px;
     border: none;
     font-size: 1rem;
     resize: none;
-    field-sizing: content; // le champ grandit avec le texte ; un navigateur qui ne connaît pas le fait défiler
-    max-height: 240px;
     background: transparent;
 
-    &::placeholder {
-      color: $color-muted;
-      opacity: 0.8;
-    }
-
+    &,
     &:focus-visible {
-      outline: none; // le cadre de la carte (focus-within) montre déjà le focus
+      box-shadow: none;
     }
   }
 
@@ -465,18 +376,22 @@
   }
 }
 
+// Le compteur : sur bureau seulement. Ailleurs, la case et le bouton prennent toute la ligne.
 .counter {
-  margin-left: auto; // pousse le compteur et le bouton à droite
+  display: none;
   white-space: nowrap;
   font-family: $font-mono;
   font-size: 0.78rem;
   color: $color-muted;
+
+  @include from-desktop {
+    display: inline;
+  }
 }
 
 .formRow {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
   gap: 12px;
   font-size: 0.87rem;
 
@@ -484,31 +399,42 @@
     display: flex;
     align-items: center;
     gap: 10px;
+    min-height: $touch-target; // toute la ligne se touche, pas seulement la petite case
+    margin-right: auto; // pousse le compteur et le bouton à droite
     padding-left: 8px;
   }
 
-  input {
-    flex: none;
-    width: 16px;
-    height: 16px;
-    margin: 0;
-    accent-color: $color-primary;
-  }
-
+  // Téléphone : un bouton rond, l'icône seule. Ensuite : avec son mot.
   button {
     display: flex;
+    flex: none;
     align-items: center;
+    justify-content: center;
     gap: 8px;
+    width: $touch-target;
+    height: $touch-target;
+    padding: 0;
+    border-radius: 50%;
     font-weight: 600;
     color: $color-on-primary;
     background: $color-primary-fill;
     border-color: $color-primary-fill;
-  }
-}
 
-.empty {
-  color: $color-muted;
-  font-style: italic;
+    span {
+      display: none;
+    }
+
+    @include from-tablet {
+      width: auto;
+      height: auto;
+      padding: 8px 16px;
+      border-radius: $radius;
+
+      span {
+        display: inline;
+      }
+    }
+  }
 }
 
 .badge {
@@ -533,6 +459,7 @@
 
 // Le renvoi [1] : une petite pastille cliquable.
 .cite {
+  min-height: 0; // au milieu du texte, même sur écran tactile
   margin-left: 2px;
   padding: 0 6px;
   font-size: 0.7rem;
@@ -565,13 +492,48 @@
   color: $color-muted;
 }
 
+// Les sources : une petite carte chacune, avec le même numéro que le renvoi dans le texte.
 .sources {
+  display: grid;
+  gap: $space-sm;
   margin: 0;
-  padding-left: $space-lg;
+  padding: 0;
   font-size: 0.88rem;
+  list-style: none;
+  counter-reset: source;
+
+  @include from-tablet {
+    grid-template-columns: 1fr 1fr;
+  }
 
   li {
-    margin-bottom: 4px;
+    position: relative;
+    min-width: 0;
+    padding: 10px 12px 10px 42px;
+    border: 1px solid $color-border;
+    border-radius: 12px;
+    overflow-wrap: anywhere;
+    background: $color-surface;
+
+    &::before {
+      content: counter(source);
+      counter-increment: source;
+      position: absolute;
+      top: 11px;
+      left: 12px;
+      min-width: 20px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      line-height: 20px;
+      text-align: center;
+      color: $color-primary;
+      background: color-mix(in srgb, #{$color-primary} 12%, transparent);
+    }
+  }
+
+  strong {
+    font-weight: 600;
   }
 }
 
@@ -585,9 +547,10 @@
 .error {
   color: $color-danger;
 }
+
 // 4.4b : la bulle d'extrait. Position, largeur et hauteur max : calculées par Floating UI (voir SourcePeek).
 .popover {
-  z-index: 10;
+  z-index: 30; // au-dessus du menu
   width: 380px;
   overflow: auto; // si le texte dépasse la hauteur disponible, on défile DANS la bulle
   padding: $space-sm $space-md;
@@ -612,48 +575,4 @@
   border-radius: 6px;
   color: $color-warning-text;
   background: $color-warning-soft;
-}
-
-// Écran moyen : sans le compteur, la case et le bouton tiennent sur une ligne.
-@media (width < 1080px) {
-  .counter {
-    display: none;
-  }
-
-  .formRow button {
-    margin-left: auto;
-  }
-}
-
-// 5.9c-3 : petit écran, une seule colonne. À la fin du fichier : à force égale, la dernière règle gagne.
-@media (width < 900px) {
-  .page {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
-  }
-
-  .sidebar {
-    border-right: none;
-    border-bottom: 1px solid $color-border;
-  }
-
-  .conversations {
-    padding-bottom: 10px;
-  }
-
-  .scroll {
-    max-height: 30vh;
-  }
-
-  .intro {
-    padding-top: $space-lg;
-  }
-
-  // Une conversation est ouverte : toute la place pour elle. « Nouvelle conversation » ramène à la liste.
-  .page:has(.thread) .conversations {
-    h2,
-    .scroll {
-      display: none;
-    }
-  }
 }

@@ -4,6 +4,7 @@ import { ErrorPanel } from "../../components/ErrorPanel";
 import { Markdown } from "../../components/Markdown";
 import { formatDateTime } from "../../lib/format-date";
 import { flaggedAgentAnswersQuery, type FlaggedAgentAnswer } from "./use-agent-quality";
+import { Skeleton } from "../../components/Skeleton";
 import styles from "./FlaggedAgentAnswers.module.scss";
 
 // 9.5c-3 : le pourcentage dit QU'IL Y A un problème, cette liste dit LEQUEL. Le 👎 le plus récent d'abord.
@@ -17,7 +18,7 @@ export function FlaggedAgentAnswers() {
       {isError ? (
         <ErrorPanel error={error} onRetry={() => refetch()} />
       ) : !answers ? (
-        <p>Chargement…</p>
+      <Skeleton label="Chargement des réponses notées…" rows={4} />
       ) : answers.length === 0 ? (
         <p>Aucun 👎 pour l'instant.</p>
       ) : (

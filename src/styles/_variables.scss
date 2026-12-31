@@ -22,6 +22,7 @@ $color-warning-soft: var(--color-warning-soft);
 $color-warning-text: var(--color-warning-text);
 $shadow-card: var(--shadow-card);
 $shadow-popover: var(--shadow-popover);
+$shadow-raised: var(--shadow-raised);
 
 // Typographie (4.10) : Inter pour le texte, JetBrains Mono pour les métadonnées (ids, dates, durées).
 // Polices installées par npm (Fontsource) et servies par notre propre serveur : pas de CDN tiers.
@@ -36,6 +37,31 @@ $space-xl: 40px;
 
 $radius: 10px; // boutons, champs
 $radius-lg: 18px; // cartes
+
+// Mobile first : le style de base est celui du TÉLÉPHONE, puis on ajoute de la place.
+// Deux seuils pour toute l'application, écrits ici et nulle part ailleurs.
+$tablet: 640px;
+$desktop: 1024px;
+
+// Usage : @include from-tablet { … } dans n'importe quelle règle.
+@mixin from-tablet {
+  @media (width >= #{$tablet}) {
+    @content;
+  }
+}
+
+@mixin from-desktop {
+  @media (width >= #{$desktop}) {
+    @content;
+  }
+}
+
+$touch-target: 44px; // hauteur minimale d'une zone qu'on touche au doigt
+$nav-height: 64px; // le menu fixé en bas, sur téléphone
+
+// Le rythme des animations : départ vif, arrivée douce.
+$ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+$duration: 0.2s;
 
 // Un petit libellé en capitales espacées et en mono (ex. « ANALYSE INTERNE »). @include label-caps;
 @mixin label-caps {

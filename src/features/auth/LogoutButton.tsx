@@ -12,18 +12,18 @@ export function LogoutButton() {
     onSuccess: ({ logoutUrl }) => window.location.assign(logoutUrl),
   });
 
-  // Une icône seule (la barre est déjà pleine) : aria-label la nomme pour un lecteur d'écran, title au survol.
-  const label = logout.isError ? "La déconnexion a échoué, réessayer" : "Se déconnecter";
   return (
     <button
       type="button"
       className={logout.isError ? `${styles.logout} ${styles.failed}` : styles.logout}
       onClick={() => logout.mutate()}
       disabled={logout.isPending || logout.isSuccess}
-      aria-label={label}
-      title={label}
+      aria-label={logout.isError ? "La déconnexion a échoué, réessayer" : "Se déconnecter"}
     >
-      <LogOut size={18} aria-hidden="true" />
+      <LogOut size={20} aria-hidden="true" />
+      {/* Deux textes, comme dans le menu : le court sous l'icône (tablette), le complet à côté (téléphone, bureau). */}
+      <span className={styles.short}>{logout.isError ? "Réessayer" : "Quitter"}</span>
+      <span className={styles.label}>{logout.isError ? "Échec, réessayer" : "Se déconnecter"}</span>
     </button>
   );
 }

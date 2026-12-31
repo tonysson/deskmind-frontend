@@ -1,3 +1,5 @@
+import type { TicketFilter } from "./ticket-search";
+
 export type TicketStatus = "open" | "triaged" | "closed";
 export type TicketPriority = "low" | "medium" | "high" | "urgent";
 
@@ -15,9 +17,10 @@ export interface Ticket {
   closedAt?: string;
 }
 
-// 5.2d-3 : la réponse de GET /tickets, une page à la fois.
+// La réponse de GET /tickets : une page, et de quoi dessiner les onglets et les numéros.
 export interface TicketPage {
   items: Ticket[];
-  nextCursor: string | null; // null = plus rien à charger
-  total: number;
+  page: number; // la page rendue : la dernière qui existe, si on en demande une trop loin
+  pageCount: number;
+  counts: Record<TicketFilter, number>;
 }

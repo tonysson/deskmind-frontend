@@ -1,0 +1,71 @@
+@use "../../styles/variables" as *;
+
+.footer {
+  display: flex;
+  flex: none; // le pied garde sa hauteur : c'est la liste qui défile
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-xs $space-sm;
+  padding: 8px 8px 8px 14px;
+  border-top: 1px solid $color-border;
+  background: $color-surface;
+
+  p {
+    margin: 0;
+    font-family: $font-mono;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    color: $color-muted;
+  }
+}
+
+.pages {
+  --cell: 32px;
+  display: flex;
+  margin-left: auto;
+
+  @media (pointer: coarse) {
+    --cell: 40px;
+  }
+
+  a,
+  span {
+    display: grid;
+    place-items: center;
+    min-width: var(--cell);
+    height: var(--cell);
+    border-radius: 9px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+    color: $color-text;
+    transition:
+      background $duration,
+      transform $duration $ease-out;
+  }
+
+  a:hover {
+    background: $color-surface-sunken;
+  }
+
+  a:active {
+    transform: scale(0.92);
+  }
+
+  .current,
+  .current:hover {
+    color: $color-on-primary;
+    background: $color-primary-fill;
+  }
+
+  .disabled {
+    opacity: 0.3;
+  }
+
+  .gap {
+    min-width: 20px;
+    color: $color-muted;
+  }
+}

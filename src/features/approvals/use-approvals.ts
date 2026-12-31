@@ -37,11 +37,14 @@ export function useApprovals(filter: ApprovalFilter) {
 }
 
 // Une ACTION (approuver, refuser) : c'est une mutation, pas une requête.
-export function useDecideApproval() {
+// onDecided : la décision est enregistrée, mais les listes pas encore relues. S'il rend une promesse, on l'attend :
+// c'est le temps laissé à la carte pour montrer sa décision et sortir de la file.
+export function useDecideApproval(onDecided: (action: "approve" | "reject") => void | Promise<void>) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ id, action, note }: { id: string; action: "approve" | "reject"; note?: string }) =>
       apiPost<Approval>(`/approvals/${encodeURIComponent(id)}/${action}`, note ? { note } : {}),
+    onSuccess: (_approval, { action }) => onDecided(action),
     // Après une décision (ou un 409 : quelqu'un a tranché avant nous), TOUTES les listes de demandes sont
     // périmées : la file du team lead, l'encart du ticket, le compteur de l'onglet. On les invalide d'un coup.
     onSettled: () => queryClient.invalidateQueries({ queryKey: approvalKeys.all }),

@@ -1,26 +1,89 @@
 @use "../../styles/variables" as *;
 
 .page {
+  position: relative;
+  isolation: isolate; // les lueurs (z-index: -1) restent dans cette page, derrière la carte
   display: grid;
   place-items: center;
-  min-height: 100vh;
-  padding: $space-lg;
+  min-height: 100dvh; // la hauteur VISIBLE : 100vh passe sous la barre d'adresse du téléphone
+  padding: $space-md;
+  overflow: clip;
+
+  // Deux lueurs qui dérivent lentement derrière la carte. Un dégradé, pas un flou : le téléphone ne chauffe pas.
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: 620px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    animation: drift 14s ease-in-out infinite alternate;
+  }
+
+  &::before {
+    top: calc(50% - 480px);
+    left: calc(50% - 520px);
+    background: radial-gradient(closest-side, color-mix(in srgb, #{$color-primary-dot} 34%, transparent), transparent);
+  }
+
+  &::after {
+    top: calc(50% - 140px);
+    left: calc(50% - 100px);
+    background: radial-gradient(closest-side, rgb(139 92 246 / 26%), transparent);
+    animation-delay: -7s; // déjà à mi-chemin : les deux lueurs ne bougent pas ensemble
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translate(90px, 70px) scale(1.15);
+  }
 }
 
 .card {
   width: 100%;
   max-width: 400px;
-  padding: $space-xl;
+  padding: $space-lg;
   border: 1px solid $color-border;
-  border-radius: $radius-lg;
+  border-radius: 20px;
   background: $color-surface;
-  box-shadow: $shadow-card;
+  box-shadow: $shadow-popover;
+  animation: enter 0.6s $ease-out backwards;
+
+  @include from-tablet {
+    padding: 36px;
+  }
+
+  // Le contenu suit la carte, une ligne après l'autre.
+  > * {
+    animation: rise 0.5s $ease-out backwards;
+  }
+
+  @for $i from 1 through 5 {
+    > :nth-child(#{$i}) {
+      animation-delay: #{0.12s + $i * 0.07s};
+    }
+  }
 
   h1 {
     margin: 0;
-    font-size: 1.5rem;
+    font-size: 1.7rem;
     font-weight: 650;
-    letter-spacing: -0.02em;
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.96);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
   }
 }
 
@@ -33,21 +96,32 @@
   font-weight: 650;
 }
 
-// Le même logo que la barre du haut.
+// Le même logo que la barre du haut. Ici, son point « s'allume » une fois, à l'arrivée.
 .logo {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
   background: $color-feature;
 
   &::after {
     content: "";
-    width: 12px;
-    height: 12px;
+    width: 13px;
+    height: 13px;
     border-radius: 50%;
     background: $color-primary-dot;
+    animation: light 1.2s 0.6s $ease-out;
+  }
+}
+
+@keyframes light {
+  from {
+    box-shadow: 0 0 0 0 $color-primary-dot;
+  }
+
+  to {
+    box-shadow: 0 0 0 16px transparent;
   }
 }
 
@@ -66,16 +140,27 @@
 }
 
 .submit {
-  display: block;
-  padding: 11px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-sm;
+  min-height: 48px;
   border-radius: $radius;
   font-weight: 550;
-  text-align: center;
   text-decoration: none;
   color: $color-on-primary;
   background: $color-primary-fill;
+  transition: box-shadow $duration $ease-out;
+
+  svg {
+    transition: transform $duration $ease-out;
+  }
 
   &:hover {
-    opacity: 0.9;
+    box-shadow: $shadow-raised;
+
+    svg {
+      transform: translateX(4px);
+    }
   }
 }

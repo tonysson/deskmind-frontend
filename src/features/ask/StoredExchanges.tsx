@@ -5,6 +5,7 @@ import { AnswerFeedback } from "./AnswerFeedback";
 import { QuestionBubble } from "./QuestionBubble";
 import type { OpenedConversation } from "./ask-session";
 import { storedExchangesQuery } from "./use-conversations";
+import { Skeleton } from "../../components/Skeleton";
 import styles from "./Ask.module.scss";
 
 // 5.9c : les échanges déjà en base de la conversation rouverte, du plus ancien au plus récent (les réponses en direct suivent).
@@ -13,7 +14,7 @@ export function StoredExchanges({ opened }: { opened: OpenedConversation }) {
     storedExchangesQuery(opened.conversationId, opened.openKey),
   );
 
-  if (isPending) return <p className={styles.empty}>Chargement de la conversation…</p>;
+  if (isPending) return <Skeleton label="Chargement de la conversation…" rows={6} />;
   if (isError) return <ErrorPanel error={error} onRetry={() => refetch()} />;
 
   return (

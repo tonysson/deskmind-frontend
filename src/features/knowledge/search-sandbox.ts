@@ -33,16 +33,12 @@ export const SANDBOX_QUERY_MAX = 500;
 
 // Ce que chaque colonne mesure, dit en mots. L'ordre suit le raisonnement : les mots, le sens, puis la fusion.
 export const MODE_INFO: Record<SandboxMode, { label: string; hint: string }> = {
-  pgkeyword: { label: "Mots", hint: "plein texte PostgreSQL · score ts_rank" },
-  pgvector: { label: "Sens", hint: "embeddings, cosinus · score de similarité" },
-  hybrid: { label: "Hybride", hint: "fusion RRF des deux · le moteur de /ask" },
+   pgkeyword: { label: "Mots", hint: "Cherche les mêmes mots (PostgreSQL)" },
+  pgvector: { label: "Sens", hint: "Cherche le même sens (embeddings)" },
+  hybrid: { label: "Hybride", hint: "Fusionne les deux classements (RRF)" },
 };
 
-// 5.4c-2 (retour de Teyi) : la question et le mode vivent dans l'URL : /knowledge/sandbox?q=…&scope=public.
-// Aller voir un document puis revenir (ou F5, ou Précédent) retrouve la même recherche.
-// Nuance : l'APPEL à l'API reste un POST (la question n'est pas dans les logs du serveur), mais elle
-// reste dans l'historique du navigateur. OK pour des questions de test d'un admin ; pas pour /ask,
-// où un agent colle des messages de clients.
+
 export const sandboxSearchSchema = z.object({
   q: z.string().max(SANDBOX_QUERY_MAX).default("").catch(""),
   scope: z.enum(["all", "public"]).default("all").catch("all"),

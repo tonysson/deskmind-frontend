@@ -2,7 +2,7 @@ import { Upload } from "lucide-react";
 import type { Audience } from "./types";
 import type { DocumentUpload, UploadState } from "./use-document-upload";
 import { MAX_FILES_PER_DROP } from "./upload-rules";
-import styles from "./Knowledge.module.scss";
+import styles from "./Documents.module.scss";
 
 const STATE_LABEL: Record<UploadState, string> = {
   sending: "Envoi…",

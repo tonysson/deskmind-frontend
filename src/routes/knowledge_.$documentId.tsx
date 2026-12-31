@@ -1,11 +1,12 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { NotFound } from "../components/NotFound";
+import { Skeleton } from "../components/Skeleton";
 import { ChunkExplorer } from "../features/knowledge/ChunkExplorer";
 import { documentQuery } from "../features/knowledge/use-document-chunks";
 import { ApiError } from "../lib/api";
 import styles from "../styles/shell.module.scss";
-import k from "../features/knowledge/Knowledge.module.scss";
+import k from "../features/knowledge/ChunkExplorer.module.scss";
 
 // 5.4b : /knowledge/factura%2Fpdf%2Fgrille-tarifaire-2026 → l'explorateur de chunks d'un document.
 // « knowledge_ » (avec le tiret bas) : la page n'est PAS imbriquée dans /knowledge (qui n'a pas d'<Outlet />),
@@ -20,7 +21,11 @@ export const Route = createFileRoute("/knowledge_/$documentId")({
       throw error;
     }
   },
-  pendingComponent: () => <p className={styles.placeholder}>Chargement du document…</p>,
+  pendingComponent: () => (
+    <main className={`${styles.content} ${styles.full} ${k.page}`}>
+      <Skeleton label="Chargement du document…" rows={10} />
+    </main>
+  ),
   notFoundComponent: DocumentNotFound,
   component: DocumentPage,
 });

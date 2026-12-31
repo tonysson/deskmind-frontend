@@ -1,37 +1,192 @@
 @use "../../styles/variables" as *;
 
-// Un point de couleur ET un mot : la couleur seule ne se lit pas pour tout le monde.
-.state {
-  --state: #{$color-success};
-  display: inline-flex;
-  align-items: center;
-  gap: $space-sm;
+.title {
+  margin: 0 0 $space-xs;
+  font-size: 1.7rem;
+  font-weight: 650;
+  line-height: 1.2;
 
-  &::before {
-    content: "";
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--state);
-  }
-
-  &[data-state="reached"] {
-    --state: #{$color-warning};
-  }
-
-  &[data-state="blocked"] {
-    --state: #{$color-danger};
+  @include from-tablet {
+    font-size: 2.2rem;
   }
 }
 
-// 8.5g : le nom du client mène à sa page. Les couleurs du thème, pas le bleu par défaut du navigateur.
-.client {
-  font-weight: 500;
-  color: $color-text;
-  text-decoration: none;
+.muted {
+  margin: 0;
+  color: $color-muted;
+}
 
-  &:hover small {
-    color: $color-primary;
-    text-decoration: underline;
+.total {
+  margin: $space-lg 0;
+  color: $color-muted;
+
+  strong {
+    display: block;
+    font-size: 2.6rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: $color-text;
+
+    @include from-tablet {
+      font-size: 3.2rem;
+    }
+  }
+}
+
+.list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    min-width: 0;
+    animation: arrive 0.4s $ease-out backwards;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+// ---------- Un client ----------
+// Première ligne : l'initiale, le nom, le montant, la flèche. Deuxième ligne : la barre du budget.
+.client {
+  --level: #{$color-primary};
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 14px 12px;
+  padding: $space-md;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  text-decoration: none;
+  color: $color-text;
+  background: $color-surface;
+  box-shadow: $shadow-card;
+  transition:
+    border-color $duration,
+    transform $duration $ease-out;
+
+  &[data-state="reached"] {
+    --level: #{$color-warning};
+  }
+
+  &[data-state="blocked"] {
+    --level: #{$color-danger};
+  }
+
+  &:active {
+    transform: scale(0.985);
+  }
+
+  // Seulement avec une vraie souris : sur un téléphone, le survol resterait allumé après l'appui.
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--level);
+    }
+
+    &:hover .chevron {
+      transform: translateX(3px);
+    }
+  }
+
+  @include from-tablet {
+    padding: 18px $space-lg;
+  }
+}
+
+.initial {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  font-weight: 650;
+  color: var(--level);
+  background: color-mix(in srgb, var(--level) 14%, transparent);
+}
+
+.name {
+  display: grid;
+  gap: 2px;
+  line-height: 1.35;
+
+  b {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+}
+
+.alert {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.85rem;
+  color: $color-warning-text;
+
+  [data-state="blocked"] & {
+    color: $color-danger;
+  }
+}
+
+.price {
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  text-align: right;
+  white-space: nowrap;
+
+  b {
+    display: block;
+    font-weight: 600;
+  }
+
+  span {
+    font-size: 0.85rem;
+    color: $color-muted;
+  }
+}
+
+.chevron {
+  color: $color-muted;
+  transition: transform $duration $ease-out;
+}
+
+.usage {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  color: $color-muted;
+}
+
+.bar {
+  flex: 1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: $color-surface-sunken;
+
+  span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--level);
+    transform-origin: left;
+    animation: fill 0.9s 0.2s $ease-out backwards;
   }
 }

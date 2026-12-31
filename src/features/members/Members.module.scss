@@ -1,39 +1,36 @@
 @use "../../styles/variables" as *;
 
-.page h1 {
-  margin: 0 0 $space-lg;
-  font-size: 1.6rem;
-}
-
 .back {
   display: inline-flex;
   align-items: center;
   gap: $space-xs;
-  margin-bottom: $space-md;
+  min-height: $touch-target;
   font-size: 0.9rem;
-  color: $color-muted;
   text-decoration: none;
+  color: $color-muted;
+
+  svg {
+    transition: transform $duration $ease-out;
+  }
 
   &:hover {
     color: $color-text;
   }
+
+  &:hover svg {
+    transform: translateX(-3px);
+  }
 }
 
-.card {
-  margin-bottom: $space-md;
-  padding: $space-lg;
-  border: 1px solid $color-border;
-  border-radius: 14px;
-  background: $color-surface;
+.title {
+  margin: 0 0 $space-xs;
+  font-size: 1.7rem;
+  font-weight: 650;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
 
-  h2 {
-    margin: 0 0 20px;
-    font-size: 1rem;
-    font-weight: 600;
-  }
-
-  h2 span {
-    font-weight: 400;
+  @include from-tablet {
+    font-size: 2.2rem;
   }
 }
 
@@ -42,23 +39,80 @@
   color: $color-muted;
 }
 
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+// ---------- Inviter ----------
+.inviteBox {
+  margin: 20px 0;
+
+  summary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: $space-sm;
+    width: 100%;
+    min-height: $touch-target;
+    padding: 0 18px;
+    border-radius: $radius;
+    font-weight: 550;
+    list-style: none; // sans le petit triangle : c'est un bouton
+    color: $color-on-primary;
+    background: $color-primary-fill;
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none; // le triangle de Safari
+    }
+
+    @include from-tablet {
+      width: auto;
+    }
+  }
+
+  // Ouvert, le bouton s'efface derrière le formulaire : il ne reste qu'un seul bouton plein, « Inviter ».
+  &[open] summary {
+    width: auto;
+    padding: 0;
+    color: $color-text;
+    background: none;
+  }
+}
+
+// Téléphone : un champ par ligne, sur toute la largeur. Dès la tablette : tout sur une ligne.
 .invite {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: $space-md;
+  --label: 1.4rem;
+  display: grid;
+  gap: 14px;
+  margin-top: $space-sm;
+  padding: 18px;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  background: $color-surface;
+  box-shadow: $shadow-card;
+  animation: arrive 0.3s $ease-out;
+
+  @include from-tablet {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: start;
+  }
 
   label {
     display: block;
-    margin-bottom: $space-xs;
+    height: var(--label);
     font-size: 0.85rem;
+    line-height: 1.2;
     color: $color-muted;
   }
 
   input,
   select {
     width: 100%;
-    height: 42px;
+    height: $touch-target;
     padding: 0 12px;
     font: inherit;
     border: 1px solid $color-border;
@@ -72,21 +126,25 @@
   }
 
   > button {
-    height: 42px;
-    margin-top: 23px; // à la hauteur des champs, sous leurs libellés
+    height: $touch-target;
+
+    @include from-tablet {
+      margin-top: var(--label); // à la hauteur des champs, sous leurs libellés
+    }
   }
 }
 
 .email {
-  flex: 1 1 280px;
+  min-width: 0;
 }
 
 // Le résultat de l'invitation. Vide tant qu'il n'y a rien à dire.
 .done,
 .error {
-  flex-basis: 100%;
+  grid-column: 1 / -1;
   margin: 0;
   font-size: 0.9rem;
+  overflow-wrap: anywhere;
 
   &:empty {
     display: none;
@@ -101,47 +159,132 @@
   color: $color-danger;
 }
 
+// ---------- Les personnes ----------
 .members {
   margin: 0;
-  padding: 0;
+  padding: 0 18px;
+  overflow: hidden; // la ligne retirée sort par la droite sans élargir la page
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
   list-style: none;
+  background: $color-surface;
+  box-shadow: $shadow-card;
+
+  @include from-tablet {
+    padding: 0 $space-lg;
+  }
 
   li {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    justify-content: space-between;
-    gap: $space-sm $space-md;
-    padding: 14px 0;
+    gap: 12px;
+    padding: $space-md 0;
+    animation: arrive 0.4s $ease-out backwards; // une personne invitée arrive avec le même effet
+  }
+
+  li + li {
     border-top: 1px solid $color-border;
   }
 
-  li:last-child {
-    padding-bottom: 0;
+  .leaving {
+    animation: leave 0.4s $ease-out forwards;
   }
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+    transform: translateX(80px);
+  }
+}
+
+.initial {
+  display: grid;
+  place-items: center;
+  align-self: start;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-weight: 650;
+  color: $color-primary;
+  background: color-mix(in srgb, #{$color-primary} 14%, transparent);
 }
 
 .person {
-  min-width: 0;
+  display: grid;
+  gap: 2px;
+  line-height: 1.4;
 
   strong {
-    display: block;
-    font-weight: 500;
-    overflow-wrap: anywhere;
-  }
-
-  span {
-    font-size: 0.88rem;
+    font-weight: 600;
+    overflow-wrap: anywhere; // une longue adresse passe à la ligne
   }
 }
 
-.confirm {
+.role {
+  font-size: 0.9rem;
+}
+
+.since {
   display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  font-size: 0.85rem;
+  color: $color-muted;
+
+  b {
+    font-weight: 600;
+    color: $color-warning-text;
+  }
+}
+
+.remove {
+  display: grid;
+  place-items: center;
+  align-self: start;
+  width: $touch-target;
+  height: $touch-target;
+  padding: 0;
+  border-color: transparent;
+  color: $color-muted;
+  background: none;
+
+  &:hover:not(:disabled) {
+    border-color: $color-danger;
+    color: $color-danger;
+  }
+}
+
+// Téléphone : la confirmation prend sa propre ligne, avec deux grands boutons.
+.confirm {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: 1fr auto;
   gap: $space-sm;
+  animation: arrive 0.25s $ease-out;
+
+  @include from-tablet {
+    grid-column: auto;
+  }
+
+  button {
+    min-height: $touch-target;
+  }
 }
 
 .danger {
-  color: #fff;
   border-color: $color-danger;
+  color: $color-on-primary; // blanc en clair, encre en sombre : lisible sur les deux rouges
   background: $color-danger;
+}
+
+.more {
+  width: 100%;
+  min-height: $touch-target;
+  margin-top: $space-md;
+
+  @include from-tablet {
+    width: auto;
+  }
 }

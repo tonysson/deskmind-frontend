@@ -24,8 +24,11 @@
   --color-warning: #d97706;
   --color-warning-soft: #fdf0d8;
   --color-warning-text: #b45309;
-  --shadow-card: 0 1px 2px rgb(16 24 40 / 6%), 0 6px 16px rgb(16 24 40 / 5%);
-  --shadow-popover: 0 12px 32px rgb(16 24 40 / 16%);
+  // Une ombre en plusieurs couches : un trait net près de la carte, un voile large plus loin.
+  --shadow-card: 0 1px 1px rgb(16 24 40 / 4%), 0 2px 4px rgb(16 24 40 / 4%), 0 12px 24px -8px rgb(16 24 40 / 8%);
+  --shadow-raised: 0 2px 4px rgb(16 24 40 / 8%), 0 10px 20px -6px rgb(16 24 40 / 22%); // bouton survolé
+  --shadow-popover: 0 4px 8px rgb(16 24 40 / 6%), 0 20px 40px -8px rgb(16 24 40 / 22%);
+  --color-halo: rgb(20 184 166 / 14%); // la lueur sarcelle en haut de la page
 }
 
 @mixin dark-tokens {
@@ -50,8 +53,11 @@
   --color-warning: #fbbf24;
   --color-warning-soft: #3a2a0c;
   --color-warning-text: #fcd34d;
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 40%);
-  --shadow-popover: 0 12px 32px rgb(0 0 0 / 55%);
+  // En sombre, une ombre se voit peu : un filet clair en haut de la carte donne le relief.
+  --shadow-card: inset 0 1px 0 rgb(255 255 255 / 4%), 0 1px 2px rgb(0 0 0 / 40%), 0 12px 24px -8px rgb(0 0 0 / 45%);
+  --shadow-raised: 0 2px 4px rgb(0 0 0 / 40%), 0 10px 20px -6px rgb(45 212 191 / 22%);
+  --shadow-popover: 0 4px 8px rgb(0 0 0 / 40%), 0 20px 40px -8px rgb(0 0 0 / 65%);
+  --color-halo: rgb(45 212 191 / 9%);
 }
 
 :root[data-theme="dark"] {

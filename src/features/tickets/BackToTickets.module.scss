@@ -1,0 +1,17 @@
+@use "../../styles/variables" as *;
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-sm;
+  min-height: $touch-target;
+  margin-bottom: $space-sm;
+  padding-right: $space-md; // une zone large sous le pouce
+  font-weight: 500;
+  color: $color-primary;
+  text-decoration: none;
+
+  @include from-desktop {
+    display: none;
+  }
+}

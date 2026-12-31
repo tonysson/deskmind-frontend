@@ -55,7 +55,7 @@ export function AgentTrace({ ticketId }: { ticketId: string }) {
       </header>
 
       {steps.length > 0 ? (
-        <ol className={styles.timeline} aria-label="Étapes de l'assistant">
+        <ol className={streaming ? `${styles.timeline} ${styles.live}` : styles.timeline} aria-label="Étapes de l'assistant">
           {steps.map((step) => (
             <TraceItem key={step.id} step={step} parallel={parallel.has(step.id)} />
           ))}

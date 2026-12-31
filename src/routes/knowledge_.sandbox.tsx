@@ -3,7 +3,7 @@ import { SearchSandbox } from "../features/knowledge/SearchSandbox";
 import { sandboxSearchSchema } from "../features/knowledge/search-sandbox";
 import { useMe } from "../features/me/use-me";
 import styles from "../styles/shell.module.scss";
-import k from "../features/knowledge/Knowledge.module.scss";
+import k from "../features/knowledge/SearchSandbox.module.scss";
 
 // 5.4c-2 : /knowledge/sandbox. Une route STATIQUE : elle passe avant /knowledge/$documentId
 // (TanStack Router préfère toujours un segment écrit en dur à un paramètre).

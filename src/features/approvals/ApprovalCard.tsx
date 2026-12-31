@@ -1,4 +1,5 @@
 import { useForm, useStore } from "@tanstack/react-form";
+import { useState } from "react";
 import { ErrorPanel } from "../../components/ErrorPanel";
 import { FieldError } from "../../components/FieldError";
 import { decisionSchema, type DecisionAction, type DecisionInput } from "./decision-schema";
@@ -12,8 +13,8 @@ const dateTime = new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeStyl
 const emptyDecision: DecisionInput = { action: "approve", note: "" };
 
 // Le formulaire de décision : une note, deux boutons. La règle de la note dépend du bouton (voir decision-schema.ts).
-function DecisionForm({ approvalId }: { approvalId: string }) {
-  const decide = useDecideApproval();
+function DecisionForm({ approvalId, onDecided }: { approvalId: string; onDecided: (action: DecisionAction) => void | Promise<void> }) {
+  const decide = useDecideApproval(onDecided);
   const form = useForm({
     defaultValues: emptyDecision,
     validators: { onChange: decisionSchema },
@@ -88,13 +89,28 @@ function DecisionForm({ approvalId }: { approvalId: string }) {
   );
 }
 
-export function ApprovalCard({ approval }: { approval: Approval }) {
+interface ApprovalCardProps {
+  approval: Approval;
+  leavesOnDecision?: boolean; // dans la file « En attente », une demande tranchée sort de la liste ; ailleurs, elle reste
+}
+
+const LEAVE_MS = 900; // la durée de .leaving dans Approvals.module.scss : la décision se lit, puis la carte sort
+
+export function ApprovalCard({ approval, leavesOnDecision = false }: ApprovalCardProps) {
+  // La décision qu'on vient de prendre : la carte change tout de suite de couleur, sans attendre la relecture de la liste.
+  const [decided, setDecided] = useState<DecisionAction | null>(null);
+  const status = decided === "approve" ? "approved" : decided === "reject" ? "rejected" : approval.status;
+
+  function onDecided(action: DecisionAction): void | Promise<void> {
+    setDecided(action);
+    if (leavesOnDecision) return new Promise((resolve) => setTimeout(resolve, LEAVE_MS));
+  }
 
   return (
-    <article className={`${styles.card} ${styles[approval.status]}`}>
+    <article className={`${styles.card} ${styles[status]} ${decided ? styles.decided : ""} ${decided && leavesOnDecision ? styles.leaving : ""}`}>
       <header className={styles.cardHeader}>
         <strong className={styles.amount}>{formatCents(approval.amountTtcCents)} TTC</strong>
-        <span className={styles.badge}>{STATUS_LABEL[approval.status]}</span>
+        <span className={styles.badge}>{STATUS_LABEL[status]}</span>
       </header>
 
       <p>
@@ -124,7 +140,7 @@ export function ApprovalCard({ approval }: { approval: Approval }) {
       {approval.status === "pending" && !approval.canDecide && (
         <p className={styles.muted}>En attente d'un autre valideur (niveau requis : {LEVEL_LABEL[approval.requiredLevel]}).</p>
       )}
-      {approval.canDecide && <DecisionForm approvalId={approval.id} />}
+      {approval.canDecide && <DecisionForm approvalId={approval.id} onDecided={onDecided} />}
     </article>
   );
 }

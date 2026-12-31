@@ -23,10 +23,24 @@
   }
 
   article {
-    padding: 18px 24px;
+    padding: 18px;
     border: 1px solid $color-border;
     border-radius: $radius-lg;
     background: $color-surface;
+    box-shadow: $shadow-card;
+
+    @include from-tablet {
+      padding: 18px 24px;
+    }
+  }
+
+  // « Charger plus » : toute la largeur sur téléphone.
+  > button {
+    width: 100%;
+
+    @include from-tablet {
+      width: auto;
+    }
   }
 
   h3 {
@@ -41,12 +55,13 @@
   }
 
   details {
-    margin-top: 12px;
+    margin-top: $space-xs;
     font-size: 0.95rem;
   }
 
   summary {
     width: fit-content;
+    padding: 10px 0; // une zone assez haute pour le doigt
     font-size: 0.9rem;
     color: $color-muted;
     cursor: pointer;
@@ -58,7 +73,7 @@
 
   // Dans la réponse, le texte garde sa couleur normale.
   details p {
-    margin: 12px 0 0;
+    margin: $space-xs 0 0;
     font-size: inherit;
     color: $color-text;
   }

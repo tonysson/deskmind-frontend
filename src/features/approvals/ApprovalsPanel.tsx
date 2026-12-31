@@ -1,6 +1,8 @@
 import { Link } from "@tanstack/react-router";
+import { CircleCheckBig } from "lucide-react";
 import { ErrorPanel } from "../../components/ErrorPanel";
 import { Pager } from "../../components/Pager";
+import { Skeleton } from "../../components/Skeleton";
 import { ApprovalCard } from "./ApprovalCard";
 import { STATUS_LABEL } from "./format";
 import type { ApprovalsSearch } from "./approvals-search";
@@ -37,16 +39,19 @@ export function ApprovalsPanel({ search }: { search: ApprovalsSearch }) {
       </div>
 
       {isPending ? (
-        <p className={styles.muted}>Chargement…</p>
+        <Skeleton label="Chargement des demandes…" rows={8} />
       ) : isError ? (
         <ErrorPanel error={error} onRetry={() => refetch()} />
       ) : data.total === 0 ? (
-        <p className={styles.muted}>Aucune demande.</p>
+        <div className={styles.empty}>
+          <CircleCheckBig size={32} aria-hidden="true" />
+          <p>{status === "pending" ? "Rien à valider, tout est à jour." : "Aucune demande."}</p>
+        </div>
       ) : (
         <>
           <div className={styles.list}>
             {data.items.map((approval) => (
-              <ApprovalCard key={approval.id} approval={approval} />
+              <ApprovalCard key={approval.id} approval={approval} leavesOnDecision={status === "pending"} />
             ))}
           </div>
           <div className={styles.pagerCard}>

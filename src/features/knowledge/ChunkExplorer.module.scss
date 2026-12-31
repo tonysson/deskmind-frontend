@@ -1,0 +1,710 @@
+@use "../../styles/variables" as *;
+
+// La page d'un document : ce que le modèle lira, à relire avant de publier.
+main.page {
+  max-width: 1240px;
+}
+
+// ---------- En-tête ----------
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-xs;
+  min-height: $touch-target;
+  color: $color-muted;
+  text-decoration: none;
+  font-size: 0.9rem;
+
+  &:hover {
+    color: $color-text;
+  }
+
+  svg {
+    transition: transform $duration $ease-out;
+  }
+
+  &:hover svg {
+    transform: translateX(-3px);
+  }
+}
+
+.header {
+  margin-bottom: $space-lg;
+
+  h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  @include from-tablet {
+    h1 {
+      font-size: 2.2rem;
+    }
+  }
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-xs;
+  margin: $space-sm 0;
+}
+
+.muted {
+  margin: 0;
+  color: $color-muted;
+}
+
+.empty {
+  margin: 0;
+  padding: 32px 0;
+  text-align: center;
+  color: $color-muted;
+}
+
+.error {
+  margin: 0;
+  font-size: 0.9rem;
+  color: $color-danger;
+}
+
+// ---------- La barre « Publier » ----------
+// Téléphone : posée sur le menu, d'un bord à l'autre. Ensuite : une carte qui flotte en bas.
+.publishBar {
+  position: sticky;
+  bottom: calc(#{$nav-height} + env(safe-area-inset-bottom));
+  z-index: 10;
+  display: grid;
+  gap: $space-sm;
+  margin: $space-lg (-$space-md) (-$space-md);
+  padding: 12px $space-md;
+  border-top: 1px solid $color-border;
+  background: $color-surface;
+
+  @include from-tablet {
+    bottom: $space-md;
+    justify-content: end;
+    margin: $space-lg 0 0;
+    padding: 12px;
+    overflow: hidden; // la ligne de lecture suit les coins arrondis
+    border: 1px solid $color-border;
+    border-radius: $radius-lg;
+    box-shadow: $shadow-raised;
+  }
+}
+
+// La ligne de lecture : vide en haut de la page, pleine en bas. Pas de JavaScript : l'animation avance avec le défilement.
+// Un navigateur qui ne sait pas le faire ne montre pas la ligne.
+@supports (animation-timeline: scroll()) {
+  .publishBar::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background: linear-gradient(90deg, $color-primary, $color-primary-dot);
+    transform-origin: left;
+    animation: read linear;
+    animation-timeline: scroll(root);
+  }
+}
+
+@keyframes read {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+// ---------- La dernière indexation ----------
+// Une ligne ; les chiffres s'ouvrent dessous.
+.report {
+  margin-bottom: $space-md;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  background: $color-surface;
+
+  summary {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+    min-height: 48px;
+    padding: 0 $space-md;
+    font-weight: 500;
+    list-style: none; // la flèche du navigateur : on met la nôtre
+    cursor: pointer;
+
+    @include from-tablet {
+      padding: 0 $space-lg;
+    }
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    svg {
+      flex: none;
+      color: $color-muted;
+      transition: transform $duration $ease-out;
+    }
+  }
+
+  &[open] summary svg {
+    transform: rotate(180deg);
+  }
+
+  // Le contenu se déplie en douceur. Sans ::details-content, il s'ouvre d'un coup.
+  interpolate-size: allow-keywords;
+
+  &::details-content {
+    height: 0;
+    overflow: hidden;
+    transition:
+      height 0.3s $ease-out,
+      content-visibility 0.3s allow-discrete;
+  }
+
+  &[open]::details-content {
+    height: auto;
+  }
+}
+
+.reportMeta {
+  margin-left: auto;
+  font-size: 0.88rem;
+  font-weight: 400;
+  color: $color-muted;
+}
+
+.reportBody {
+  display: grid;
+  gap: 20px;
+  padding: $space-md;
+  border-top: 1px solid $color-border;
+
+  @include from-tablet {
+    padding: 20px $space-lg;
+  }
+
+  ul,
+  dl {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .reportMore {
+    padding-top: 14px;
+  }
+}
+
+.reportWarning {
+  margin: 0;
+  font-size: 0.9rem;
+  color: $color-warning-text;
+}
+
+// Le total en grand, et les chunks traités en étiquettes.
+.reportTotal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px $space-md;
+
+  p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: $color-muted;
+  }
+
+  strong {
+    display: block;
+    font-size: 1.7rem;
+    font-weight: 650;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: $color-text;
+  }
+
+  .free {
+    color: $color-success;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  li {
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    color: $color-muted;
+    background: $color-surface-sunken;
+  }
+
+  b {
+    font-weight: 600;
+    color: $color-text;
+  }
+}
+
+// Un poste : icône, nom et détail, prix à droite, et la barre dessous.
+.costs {
+  display: grid;
+  gap: 18px;
+
+  li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px 12px;
+  }
+}
+
+.costIcon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  color: $color-primary;
+  background: color-mix(in srgb, #{$color-primary} 12%, transparent);
+}
+
+.costName {
+  display: grid;
+  line-height: 1.35;
+
+  b {
+    font-weight: 600;
+  }
+
+  span {
+    font-size: 0.85rem;
+    color: $color-muted;
+    overflow-wrap: anywhere;
+  }
+}
+
+.costValue {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums; // des chiffres de même largeur : les prix s'alignent
+  white-space: nowrap;
+}
+
+.costBar {
+  grid-column: 1 / -1;
+  height: 6px;
+  border-radius: 999px;
+  background: $color-surface-sunken;
+  overflow: hidden;
+
+  span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, $color-primary, $color-primary-dot);
+    transform-origin: left;
+  }
+}
+
+// Les barres se remplissent quand on ouvre la carte.
+.report[open] .costBar span {
+  animation: fill 0.8s 0.1s $ease-out backwards;
+}
+
+.reportMore {
+  display: grid;
+  gap: 6px;
+  border-top: 1px solid $color-border;
+  font-size: 0.85rem;
+  color: $color-muted;
+
+  div {
+    display: flex;
+    justify-content: space-between;
+    gap: $space-md;
+  }
+
+  dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}
+
+// ---------- Raisons d'un refus ----------
+.rejection {
+  padding: $space-md;
+  border: 1px solid color-mix(in srgb, #{$color-danger} 35%, transparent);
+  border-left: 4px solid $color-danger;
+  border-radius: $radius-lg;
+  background: color-mix(in srgb, #{$color-danger} 5%, #{$color-surface});
+  box-shadow: $shadow-card;
+}
+
+.rejectionHeader {
+  display: flex;
+  align-items: center;
+  gap: $space-sm;
+  color: $color-danger;
+
+  svg {
+    flex: none;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 1.05rem;
+  }
+}
+
+.rejectionReason {
+  margin: $space-sm 0 $space-md;
+  font-weight: 500;
+}
+
+.rejectionFindings {
+  display: grid;
+  gap: $space-sm;
+  margin: 0 0 $space-md;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-sm;
+  }
+}
+
+.rejectionExamples {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  code {
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-family: $font-mono;
+    font-size: 0.85rem;
+    background: $color-surface-sunken;
+  }
+}
+
+.rejectionFacts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px $space-md;
+  margin: 0 0 $space-md;
+
+  dt {
+    color: $color-muted;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 500;
+  }
+}
+
+.rejectionQuote {
+  margin: 0 0 $space-md;
+  padding: $space-sm $space-md;
+  border-left: 3px solid $color-border;
+  font-style: italic;
+
+  footer {
+    margin-top: 4px;
+    font-size: 0.8rem;
+    font-style: normal;
+    color: $color-muted;
+  }
+}
+
+.rejectionTodo {
+  margin: 0;
+  font-size: 0.9rem;
+  color: $color-muted;
+}
+
+// ---------- Passages à vérifier ----------
+.review {
+  margin-bottom: $space-lg;
+  padding: $space-md;
+  border-radius: $radius-lg;
+
+  p {
+    margin: 0;
+  }
+}
+
+// Rien à signaler : une simple ligne, pas un gros bandeau.
+.reviewClean {
+  padding: 0;
+  font-size: 0.92rem;
+  color: $color-success;
+
+  p {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+  }
+
+  svg {
+    flex: none;
+  }
+}
+
+.reviewFailed {
+  color: $color-danger;
+  background: color-mix(in srgb, #{$color-danger} 8%, transparent);
+}
+
+.reviewFlagged {
+  border: 1px solid color-mix(in srgb, #{$color-warning-text} 30%, transparent);
+  border-left: 4px solid $color-warning-text;
+  background: $color-warning-soft;
+}
+
+.reviewHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-sm;
+  color: $color-warning-text;
+
+  svg {
+    flex: none;
+  }
+
+  h2 {
+    flex: 1;
+    margin: 0;
+    font-size: 1.05rem;
+  }
+}
+
+.reviewIntro {
+  margin: $space-sm 0 $space-md !important;
+  font-size: 0.9rem;
+}
+
+.reviewFlags {
+  display: grid;
+  gap: $space-sm;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: baseline;
+    gap: $space-sm;
+  }
+}
+
+// Le numéro du chunk à vérifier : une petite pastille, facile à toucher, qui saute à sa carte.
+.reviewLink {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  min-width: $touch-target;
+  min-height: 36px;
+  border-radius: $radius;
+  font-family: $font-mono;
+  font-weight: 600;
+  text-decoration: none;
+  color: $color-warning-text;
+  background: color-mix(in srgb, #{$color-warning-text} 14%, transparent);
+
+  &:hover {
+    background: color-mix(in srgb, #{$color-warning-text} 24%, transparent);
+  }
+}
+
+// ---------- Les chunks ----------
+.chunks {
+  display: flex;
+  flex-direction: column;
+  gap: $space-md;
+  margin: $space-md 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chunk {
+  padding: $space-md;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  background: $color-surface;
+  box-shadow: $shadow-card;
+  scroll-margin-top: $space-lg; // le saut depuis « à vérifier » ne colle pas la carte au bord de l'écran
+  animation: arrive 0.4s $ease-out backwards;
+
+  @include from-tablet {
+    padding: $space-md $space-lg;
+  }
+
+  // On arrive ici par un lien « #3 » : la carte s'allume un instant, pour qu'on la trouve.
+  &:target {
+    animation: found 1.6s $ease-out;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes found {
+  0%,
+  40% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, #{$color-primary} 45%, transparent);
+  }
+}
+
+.chunkFlagged {
+  border-color: $color-warning-text;
+}
+
+.chunkHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: $space-sm $space-md;
+  padding-bottom: $space-sm;
+  margin-bottom: $space-sm;
+  border-bottom: 1px solid $color-border;
+}
+
+.chunkPosition {
+  font-family: $font-mono;
+  font-weight: 600;
+  color: $color-primary;
+}
+
+.chunkSection {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.chunkBody {
+  max-height: max-content;
+  overflow: auto hidden; // un large tableau défile dans sa carte, sans élargir la page
+  interpolate-size: allow-keywords; // permet d'animer la hauteur jusqu'à celle du contenu
+  transition: max-height 0.35s $ease-out;
+}
+
+// Une carte longue est repliée : hauteur limitée et texte qui s'efface en bas.
+.chunkFolded {
+  max-height: 11rem;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, #000 60%, transparent);
+}
+
+.chunkFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-sm $space-md;
+  margin-top: $space-sm;
+}
+
+.sizeBar {
+  flex: 0 0 120px;
+  height: 6px;
+  border-radius: 999px;
+  background: $color-surface-sunken;
+  overflow: hidden;
+
+  span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    transform-origin: left;
+    animation: fill 0.8s $ease-out backwards;
+  }
+}
+
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.sizeOk {
+  background: $color-primary;
+}
+
+.sizeShort {
+  background: $color-warning;
+}
+
+.sizeLong {
+  background: $color-danger;
+}
+
+.sizeLabel {
+  font-family: $font-mono;
+  font-size: 0.75rem;
+  color: $color-muted;
+}
+
+.foldButton {
+  margin-left: auto;
+  padding: 2px 14px;
+  font-size: 0.85rem;
+}
+
+.loadMore {
+  width: 100%;
+  margin-top: $space-md;
+}
+
+.tagFlag {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: $color-warning-text;
+  background: $color-warning-soft;
+}
+
+.chunkFlagReason {
+  margin: $space-xs 0 $space-sm;
+  font-size: 0.88rem;
+  font-style: italic;
+  color: $color-warning-text;
+}
+
+// 5.7e-2 : le contexte d'un chunk (écrit par le LLM pour la recherche), au-dessus du texte.
+.chunkContext {
+  display: flex;
+  align-items: flex-start;
+  gap: $space-xs;
+  margin: 0 0 $space-sm;
+  padding: $space-xs $space-sm;
+  border-left: 3px solid $color-primary;
+  border-radius: $radius;
+  background: $color-primary-soft;
+  font-size: 0.88rem;
+
+  svg {
+    flex-shrink: 0;
+    margin-top: 3px;
+    color: $color-primary;
+  }
+}
+
+.chunkContextLabel {
+  font-weight: 600;
+  color: $color-primary;
+}

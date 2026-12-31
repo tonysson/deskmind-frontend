@@ -1,3 +1,4 @@
+import { RotateCw, TriangleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 import { describeError } from "../lib/describe-error";
 import styles from "./ErrorPanel.module.scss";
@@ -15,14 +16,19 @@ export function ErrorPanel({ error, onRetry }: Props) {
   return (
     // role="alert" : un lecteur d'écran annonce l'erreur dès qu'elle apparaît.
     <div className={styles.panel} role="alert">
-      <p className={styles.title}>⚠ {info.title}</p>
-      <p className={styles.detail}>{info.detail}</p>
-      {info.retryable && onRetry && (
-        <button onClick={onRetry} disabled={wait > 0}>
-          {wait > 0 ? `Réessayer (${wait} s)` : "Réessayer"}
-        </button>
-      )}
-      {info.requestId && <p className={styles.ref}>Référence pour le support : {info.requestId}</p>}
+      <span className={styles.icon} aria-hidden="true">
+        <TriangleAlert size={20} />
+      </span>
+      <div className={styles.text}>
+        <p className={styles.title}>{info.title}</p>
+        <p className={styles.detail}>{info.detail}</p>
+        {info.requestId && <p className={styles.ref}>Référence pour le support : {info.requestId}</p>}
+        {info.retryable && onRetry && (
+          <button type="button" onClick={onRetry} disabled={wait > 0}>
+            <RotateCw size={16} aria-hidden="true" /> {wait > 0 ? `Réessayer (${wait} s)` : "Réessayer"}
+          </button>
+        )}
+      </div>
     </div>
   );
 }

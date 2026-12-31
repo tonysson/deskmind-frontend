@@ -7,7 +7,7 @@ import { useDocumentUpload } from "../features/knowledge/use-document-upload";
 import { documentsQuery } from "../features/knowledge/use-documents";
 import { meQuery, useMe } from "../features/me/use-me";
 import styles from "../styles/shell.module.scss";
-import k from "../features/knowledge/Knowledge.module.scss";
+import k from "../features/knowledge/Documents.module.scss";
 
 export const Route = createFileRoute("/knowledge")({
   // ?filter=&q=&after=|before= validés par zod (Standard Schema), comme /approvals?status=.
@@ -60,11 +60,11 @@ function KnowledgeAdmin({ tenantName, search }: { tenantName: string; search: Re
         <PageTitle tenantName={tenantName} />
         <div className={k.toolbarActions}>
           {/* 5.9d-4 : les réponses signalées. C'est ici qu'on corrige les documents, donc ici qu'on lit ce qui ne va pas. */}
-          <Link to="/knowledge/feedback" className={k.sandboxLink}>
+          <Link to="/knowledge/feedback" className={k.toolLink}>
             <ThumbsDown size={18} aria-hidden="true" /> Réponses signalées
           </Link>
           {/* 5.4c-2 : tester la recherche sur les documents publiés. */}
-          <Link to="/knowledge/sandbox" className={k.sandboxLink}>
+          <Link to="/knowledge/sandbox" className={k.toolLink}>
             <FlaskConical size={18} aria-hidden="true" /> Bac à sable
           </Link>
           <button type="button" className={k.importButton} onClick={upload.open}>

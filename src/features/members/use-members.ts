@@ -38,10 +38,12 @@ export function useInviteMember(tenantId: string) {
   });
 }
 
-export function useRemoveMember(tenantId: string) {
+// onRemoved : c'est fait, mais la liste pas encore relue. On attend sa promesse : la ligne a le temps de sortir.
+export function useRemoveMember(tenantId: string, onRemoved: () => Promise<void>) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (memberId: string) => apiDelete(`${membersPath(tenantId)}/${encodeURIComponent(memberId)}`),
+    onSuccess: onRemoved,
     // Succès OU erreur (404 : déjà retirée par un collègue) : la liste est périmée.
     onSettled: () => queryClient.invalidateQueries({ queryKey: membersKey(tenantId) }),
   });

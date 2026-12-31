@@ -1,3 +1,4 @@
+import { ArrowRight } from "lucide-react";
 import styles from "./LoginScreen.module.scss";
 
 // Les raisons que le backend met dans l'adresse (/login?error=…), traduites pour l'utilisateur.
@@ -26,7 +27,7 @@ export function LoginScreen({ error }: { error: string | undefined }) {
         )}
         {/* Un vrai lien, pas un fetch ni un <Link> : le navigateur doit QUITTER le front pour aller chez Auth0. */}
         <a className={styles.submit} href="/api/auth/login">
-          Se connecter
+          Se connecter <ArrowRight size={18} aria-hidden="true" />
         </a>
       </div>
     </main>

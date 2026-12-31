@@ -3,7 +3,6 @@
 const date = new Intl.DateTimeFormat("fr-FR", { dateStyle: "short" });
 const time = new Intl.DateTimeFormat("fr-FR", { timeStyle: "short" });
 
-export function formatDateTime(iso: string): string {
-  const d = new Date(iso);
-  return `${date.format(d)} · ${time.format(d)}`;
-}
+export const formatDate = (iso: string) => date.format(new Date(iso));
+export const formatTime = (iso: string) => time.format(new Date(iso));
+export const formatDateTime = (iso: string) => `${formatDate(iso)} · ${formatTime(iso)}`;

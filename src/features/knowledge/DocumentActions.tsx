@@ -5,7 +5,8 @@ import { describeError } from "../../lib/describe-error";
 import { publishHint } from "./format";
 import type { KnowledgeDocument } from "./types";
 import { useDeleteDocument } from "./use-document-actions";
-import styles from "./Knowledge.module.scss";
+import styles from "./Documents.module.scss";
+
 
 // 5.2c : les actions d'une ligne. canPublish vient du SERVEUR : le cacher ne protège rien,
 // l'API revérifie tout au clic (rôle, 4 yeux, statut, version). 5.2e : la poubelle de la maquette.

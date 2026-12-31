@@ -1,32 +1,28 @@
-import { infiniteQueryOptions, queryOptions, useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiGet, apiPost } from "../../lib/api";
 import type { NewTicketInput } from "./new-ticket-schema";
+import type { TicketSearch } from "./ticket-search";
 import type { Ticket, TicketPage } from "./types";
 
-// 5.2d-3 : 20 tickets par « Charger plus ».
-const TICKETS_PAGE_SIZE = 20;
+export const TICKETS_PAGE_SIZE = 7;
 
 // Toutes les clés de cache au même endroit.
 export const ticketKeys = {
   all: ["tickets"] as const,
-  list: ["tickets", "list"] as const, // 5.2d-3 : la liste a sa propre clé (avant : ["tickets"], préfixe des détails)
+  list: ["tickets", "list"] as const, // le début de la clé de TOUTES les pages : l'invalider les rafraîchit toutes
   detail: (id: string) => ["tickets", id] as const,
 };
 
 // queryOptions = la RECETTE d'une requête (clé + fonction), écrite une seule fois.
 // Le loader de la route et le composant utilisent la même : même clé, donc un seul appel réseau.
-// 5.2d-3 : une requête « infinie » = une liste de PAGES. pageParam = le curseur de la page à charger
-// (undefined pour la première) ; getNextPageParam dit où continuer, ou undefined quand c'est fini.
-export const ticketsQuery = () =>
-  infiniteQueryOptions({
-    queryKey: ticketKeys.list,
-    queryFn: ({ pageParam, signal }) => {
-      const params = new URLSearchParams({ limit: String(TICKETS_PAGE_SIZE) });
-      if (pageParam) params.set("after", pageParam);
+export const ticketsQuery = ({ status = "open", page = 1 }: TicketSearch) =>
+  queryOptions({
+    queryKey: [...ticketKeys.list, status, page], // une entrée de cache par onglet et par page : y revenir est instantané
+    queryFn: ({ signal }) => {
+      const params = new URLSearchParams({ status, page: String(page), limit: String(TICKETS_PAGE_SIZE) });
       return apiGet<TicketPage>(`/tickets?${params.toString()}`, signal);
     },
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
+    placeholderData: keepPreviousData, // pendant le chargement, l'ancienne page reste affichée au lieu d'un trou
   });
 
 export const ticketQuery = (id: string) =>
@@ -34,10 +30,6 @@ export const ticketQuery = (id: string) =>
     queryKey: ticketKeys.detail(id),
     queryFn: ({ signal }) => apiGet<Ticket>(`/tickets/${encodeURIComponent(id)}`, signal),
   });
-
-export function useTickets() {
-  return useInfiniteQuery(ticketsQuery());
-}
 
 // 9.1b : le serveur renvoie le ticket complet. On le range dans le cache : sa page s'ouvre sans nouvel appel.
 export function useCreateTicket() {

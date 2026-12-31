@@ -1,52 +1,48 @@
 import { useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, ScanSearch, ShieldAlert, Tag } from "lucide-react";
+import { ArrowLeft, Binary, Check, ChevronDown, ScanSearch, ShieldAlert, Tag, type LucideIcon } from "lucide-react";
 import { ErrorPanel } from "../../components/ErrorPanel";
 import { Markdown } from "../../components/Markdown";
+import { Skeleton } from "../../components/Skeleton";
 import { describeError } from "../../lib/describe-error";
 import { formatDateTime } from "../../lib/format-date";
-import {
-  CHUNK_MAX_CHARS, chunkAnchor, chunkPositionOf, chunkSize, formatDuration, formatUsd, PERSONAL_DATA_LABEL, PUBLICATION_HINT,
-  PUBLICATION_LABEL, publishHint, STATUS_LABEL,
-} from "./format";
+import { PublicationBadge, StatusBadge } from "./DocumentBadges";
+import { CHUNK_MAX_CHARS, chunkAnchor, chunkPositionOf, chunkSize, formatDuration, formatUsd, PERSONAL_DATA_LABEL, publishHint } from "./format";
 import { isInProgress, type ChunkView, type ContextReport, type DocumentRejection, type DocumentReview, type KnowledgeDocument } from "./types";
 import { documentChunksQuery } from "./use-document-chunks";
 import { usePublishDocument } from "./use-document-actions";
-import styles from "./Knowledge.module.scss";
+import styles from "./ChunkExplorer.module.scss";
 
 // 5.4b : relire AVANT de publier. On montre ce que le MODÈLE lira : les chunks, pas le PDF.
 // L'extraction peut se tromper (tableau mal reconstruit, titre manqué) même sur un beau PDF :
 // c'est ici qu'on le voit.
 export function ChunkExplorer({ doc }: { doc: KnowledgeDocument }) {
+  const hint = publishHint(doc);
   return (
     <>
       <Link to="/knowledge" className={styles.back}>
         <ArrowLeft size={16} aria-hidden="true" /> Base de connaissances
       </Link>
-      <header className={styles.explorerHeader}>
-        <div>
-          <p className={styles.eyebrow}>{doc.id}</p>
-          <h1>{doc.filename}</h1>
-          {/* 5.4b-4 : les deux états en pastilles (les mêmes que dans la liste), l'auteur en petit dessous. */}
-          <div className={styles.explorerBadges}>
-            <span className={`${styles.badge} ${styles.dot} ${styles[doc.status]}`}>{STATUS_LABEL[doc.status]}</span>
-            <span className={`${styles.badge} ${styles[doc.publication]}`} title={PUBLICATION_HINT[doc.publication]}>
-              {PUBLICATION_LABEL[doc.publication]}
-            </span>
-          </div>
-          <p className={styles.explorerBy}>
-            importé par {doc.uploadedBy}, le {formatDateTime(doc.updatedAt)}
-          </p>
+      <header className={styles.header}>
+        <h1>{doc.filename}</h1>
+        {/* Les deux états en pastilles, les mêmes que dans la liste. */}
+        <div className={styles.badges}>
+          <StatusBadge status={doc.status} />
+          <PublicationBadge publication={doc.publication} />
         </div>
-        <PublishPanel doc={doc} />
+        <p className={styles.muted}>Mis à jour le {formatDateTime(doc.updatedAt)}</p>
+        {hint && <p className={styles.muted}>{hint}.</p>}
       </header>
       {/* 5.5c : un document refusé n'a pas de rapport à montrer (celui d'une ancienne version tromperait). */}
       {doc.indexReport && !isInProgress(doc) && doc.status !== "rejected" && <IndexReportPanel doc={doc} />}
       {/* 5.5d : les passages à vérifier AVANT les chunks : c'est par là que le relecteur doit commencer. */}
       {doc.review && !isInProgress(doc) && doc.status !== "rejected" && <ReviewPanel review={doc.review} />}
       {isInProgress(doc) ? (
-        <p className={styles.empty}>Indexation en cours… les chunks s'afficheront dès qu'elle sera finie.</p>
+        <>
+          <p className={styles.muted}>Indexation en cours… les chunks s'afficheront dès qu'elle sera finie.</p>
+          <Skeleton label="Indexation en cours…" rows={8} />
+        </>
       ) : doc.status === "rejected" && doc.rejection ? (
         <RejectionPanel rejection={doc.rejection} />
       ) : doc.status === "failed" || doc.status === "rejected" ? (
@@ -54,6 +50,7 @@ export function ChunkExplorer({ doc }: { doc: KnowledgeDocument }) {
       ) : (
         <ChunkList doc={doc} />
       )}
+      <PublishBar doc={doc} />
     </>
   );
 }
@@ -114,7 +111,6 @@ function RejectionPanel({ rejection }: { rejection: DocumentRejection }) {
 // chacun), rien à signaler (on le dit, avec ce que ça a coûté), ou relecture impossible (on le dit AUSSI :
 // un contrôle absent sans le savoir est pire qu'un contrôle absent qu'on voit).
 function ReviewPanel({ review }: { review: DocumentReview }) {
-  const cost = `${review.windows} appel${review.windows > 1 ? "s" : ""} au LLM, ${formatUsd(review.costUsd)}`;
   if (review.status === "failed") {
     return (
       <section className={`${styles.review} ${styles.reviewFailed}`} aria-label="Relecture complète">
@@ -129,7 +125,7 @@ function ReviewPanel({ review }: { review: DocumentReview }) {
     return (
       <section className={`${styles.review} ${styles.reviewClean}`} aria-label="Relecture complète">
         <p>
-          Relu en entier par le LLM : aucun passage sur une personne identifiable. <span className={styles.reviewCost}>{cost}</span>
+          <Check size={18} aria-hidden="true" /> Relu par le LLM : aucune personne identifiable.
         </p>
       </section>
     );
@@ -142,11 +138,10 @@ function ReviewPanel({ review }: { review: DocumentReview }) {
         <h2>
           {count} passage{count > 1 ? "s" : ""} à vérifier avant de publier
         </h2>
-        <span className={styles.reviewCost}>{cost}</span>
       </header>
       <p className={styles.reviewIntro}>
-        Le LLM a relu tout le document et pense que ces passages parlent d'une personne identifiable. Il ne refuse rien : c'est toi qui
-        décides. Si c'est le cas, corrige le fichier source et réimporte-le.
+        Le LLM pense qu'ils parlent d'une personne identifiable. C'est toi qui décides. Si c'est vrai, corrige le fichier source et
+        réimporte-le.
       </p>
       <ul className={styles.reviewFlags}>
         {review.flags.map((flag) => {
@@ -166,106 +161,129 @@ function ReviewPanel({ review }: { review: DocumentReview }) {
   );
 }
 
-// 5.4b-2 : ce qu'a fait le worker au dernier passage, et ce que le document a coûté depuis son import.
-// « Mis à jour » = embeddings PAYÉS À NOUVEAU. 5.4b-3 : une publication donne « Ré-étiquetés », à 0 token.
-// 5.4b-4 : des tuiles en deux groupes (ce qui a été fait / ce que ça a coûté) ; un zéro est atténué,
-// et un passage à 0 token le DIT en clair : c'est le résultat qu'on veut voir après une publication.
-// 5.7e-2 : un 3e groupe pour les contextes (LLM) : écrits (payés) ou repris (0 appel).
+// Ce qu'a fait le worker au dernier passage, et ce que ça a coûté. Une LIGNE, qu'on ouvre si on en a besoin :
+// on vient sur cette page pour relire les chunks. Une fois ouverte : le total en grand, puis d'où il vient.
 function IndexReportPanel({ doc }: { doc: KnowledgeDocument }) {
   const run = doc.indexReport!;
-  const context = run.context;
-  const nothingPaid = run.tokens === 0 && (context?.generated ?? 0) === 0;
-  const work: [string, number][] = [
-    ["Nouveaux", run.added],
-    ["Mis à jour", run.updated],
-    ["Ré-étiquetés", run.relabeled ?? 0], // l'étiquette seule a changé : vecteur gardé, 0 token
-    ["Inchangés", run.unchanged],
-    ["Supprimés", run.deleted],
+  const { context } = run;
+  // null = prix inconnu pour ce modèle : le total est alors inconnu aussi, on ne l'invente pas.
+  const total = run.costUsd === null ? null : run.costUsd + (context?.costUsd ?? 0);
+  const chunks: [number, string][] = [
+    [run.added, "nouveaux"],
+    [run.updated, "mis à jour"], // embeddings payés à nouveau
+    [run.relabeled ?? 0, "ré-étiquetés"], // l'étiquette seule a changé : 0 token
+    [run.unchanged, "inchangés"],
+    [run.deleted, "supprimés"],
   ];
   return (
-    <section className={styles.indexReport} aria-label="Rapport d'indexation">
-      <header className={styles.reportHeader}>
-        <h2>Dernière indexation</h2>
-        <span className={styles.reportMeta}>
-          {formatDuration(run.durationMs)}
-        </span>
-      </header>
-      <div className={styles.reportGroups}>
-        <dl className={styles.tiles} aria-label="Chunks traités">
-          {work.map(([label, value]) => (
-            <div key={label} className={value === 0 ? `${styles.tile} ${styles.tileZero}` : styles.tile}>
-              <dt>{label}</dt>
-              <dd>{value}</dd>
+    // Un échec des contextes ouvre le panneau tout seul : il ne doit pas passer inaperçu.
+    <details className={styles.report} open={context?.failed}>
+      <summary>
+        <span>Dernière indexation</span>
+        <span className={styles.reportMeta}>{formatDuration(run.durationMs)}</span>
+        <ChevronDown size={18} aria-hidden="true" />
+      </summary>
+      <div className={styles.reportBody}>
+        {context?.failed && (
+          <p className={styles.reportWarning} role="alert">
+            Les contextes n'ont pas pu être écrits ({context.error ?? "cause inconnue"}) : les chunks sont indexés sans contexte.
+            La prochaine indexation réessaiera.
+          </p>
+        )}
+        <div className={styles.reportTotal}>
+          <p>
+            <strong className={total === 0 ? styles.free : undefined}>{formatUsd(total)}</strong>
+            {total === 0 ? "tout était déjà calculé" : "coût de ce passage"}
+          </p>
+          <ul aria-label="Chunks traités">
+            {chunks.filter(([n]) => n > 0).map(([n, label]) => (
+              <li key={label}>
+                <b>{n}</b> {label}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <ul className={styles.costs}>
+          {context && (
+            <CostRow icon={Tag} name="Contextes" detail={contextDetail(context)} cost={context.costUsd} total={total} />
+          )}
+          <CostRow
+            icon={Binary}
+            name="Embeddings"
+            detail={run.tokens === 0 ? "déjà calculés" : `${run.tokens.toLocaleString("fr-FR")} tokens`}
+            cost={run.costUsd}
+            total={total}
+          />
+        </ul>
+        {/* Ces coûts ne sont pas ceux de CE passage : hors du total, sinon on les compterait à chaque indexation. */}
+        <dl className={styles.reportMore}>
+          {doc.review && (
+            <div>
+              <dt>Relecture, une fois par version</dt>
+              <dd>{formatUsd(doc.review.costUsd)}</dd>
             </div>
-          ))}
-        </dl>
-        <dl className={styles.tiles} aria-label="Coût">
-          <div className={run.tokens === 0 ? `${styles.tile} ${styles.tileFree}` : `${styles.tile} ${styles.tileCost}`}>
-            <dt>Tokens</dt>
-            <dd>{run.tokens.toLocaleString("fr-FR")}</dd>
+          )}
+          <div>
+            <dt>Embeddings depuis l'import</dt>
+            <dd>{formatUsd(doc.embeddingCostUsdTotal)}</dd>
           </div>
-          <div className={run.tokens === 0 ? `${styles.tile} ${styles.tileFree}` : `${styles.tile} ${styles.tileCost}`}>
-            <dt>Coût</dt>
-            <dd>{formatUsd(run.costUsd)}</dd>
+          <div>
+            <dt>Modèle</dt>
+            <dd>{run.embeddingModel}</dd>
           </div>
         </dl>
-        {context && <ContextTiles context={context} />}
       </div>
-      {context?.failed && (
-        <p className={styles.reportWarning} role="alert">
-          Les contextes n'ont pas pu être écrits ({context.error ?? "cause inconnue"}) : les chunks sont indexés sans contexte.
-          La prochaine indexation réessaiera.
-        </p>
-      )}
-      {nothingPaid && (
-        <p className={styles.reportFree}>
-          Aucun appel payant : vecteurs{context ? " et contextes" : ""} déjà calculés, tous réutilisés.
-        </p>
-      )}
-      <p className={styles.reportTotal}>
-        <span>
-          Total depuis l'import : {doc.embeddingTokensTotal.toLocaleString("fr-FR")} tokens, {formatUsd(doc.embeddingCostUsdTotal)}
-        </span>
-        <span className={styles.reportModel}>modèle {run.embeddingModel}</span>
-      </p>
-    </section>
+    </details>
   );
 }
 
-// 5.7e-2 : « Écrits » = payés au LLM à ce passage ; « Repris » = rien n'avait changé, 0 appel.
-function ContextTiles({ context }: { context: ContextReport }) {
+function contextDetail({ generated, reused }: ContextReport): string {
+  const parts = [generated > 0 && `${generated} écrits par le LLM`, reused > 0 && `${reused} repris`].filter(Boolean);
+  return parts.join(", ") || "aucun";
+}
+
+interface CostRowProps {
+  icon: LucideIcon;
+  name: string;
+  detail: string;
+  cost: number | null;
+  total: number | null;
+}
+
+// Un poste de dépense. La barre montre sa part du total : on voit tout de suite ce qui coûte.
+function CostRow({ icon: Icon, name, detail, cost, total }: CostRowProps) {
+  const share = cost && total ? (cost / total) * 100 : 0;
   return (
-    <dl className={styles.tiles} aria-label="Contextes (LLM)">
-      <div className={context.generated === 0 ? `${styles.tile} ${styles.tileZero}` : styles.tile}>
-        <dt>Contextes écrits</dt>
-        <dd>{context.generated}</dd>
+    <li>
+      <span className={styles.costIcon} aria-hidden="true">
+        <Icon size={18} />
+      </span>
+      <div className={styles.costName}>
+        <b>{name}</b>
+        <span>{detail}</span>
       </div>
-      <div className={context.reused === 0 ? `${styles.tile} ${styles.tileZero}` : styles.tile}>
-        <dt>Contextes repris</dt>
-        <dd>{context.reused}</dd>
-      </div>
-      <div className={context.generated === 0 ? `${styles.tile} ${styles.tileFree}` : `${styles.tile} ${styles.tileCost}`}>
-        <dt>Coût LLM</dt>
-        <dd>{formatUsd(context.costUsd)}</dd>
-      </div>
-    </dl>
+      <span className={styles.costValue}>{formatUsd(cost)}</span>
+      <span className={styles.costBar} aria-hidden="true">
+        <span style={{ width: `${share}%` }} />
+      </span>
+    </li>
   );
 }
 
 // Le bouton Publier vit ICI (et plus dans la liste) : on ne publie qu'après avoir vu les chunks.
+// La barre reste collée en bas pendant qu'on lit, et sa ligne se remplit jusqu'au dernier chunk.
 // canPublish vient du SERVEUR (4 yeux) ; l'API revérifie tout au clic.
-function PublishPanel({ doc }: { doc: KnowledgeDocument }) {
+function PublishBar({ doc }: { doc: KnowledgeDocument }) {
   const publish = usePublishDocument();
-  const hint = publishHint(doc);
   const flagged = doc.review?.flags.length ?? 0; // 5.5d : le bouton rappelle ce qu'il faut avoir vérifié
+  if (!doc.canPublish && !publish.error) return null; // rien à publier : pas de barre. La raison est écrite en haut de la page.
   return (
-    <div className={styles.publishPanel}>
+    <div className={styles.publishBar}>
       {doc.canPublish && (
         <button type="button" className="button-primary" disabled={publish.isPending} onClick={() => publish.mutate(doc.id)}>
           {publish.isPending ? "Publication…" : flagged > 0 ? `J'ai vérifié les ${flagged} passage${flagged > 1 ? "s" : ""} : publier` : "J'ai relu : publier"}
         </button>
       )}
-      {hint && <span className={styles.hint}>{hint}</span>}
       {publish.error && (
         <p className={styles.error} role="alert">
           {describeError(publish.error).detail}
@@ -279,7 +297,7 @@ function ChunkList({ doc }: { doc: KnowledgeDocument }) {
   const { data, isPending, isError, error, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteQuery(
     documentChunksQuery(doc),
   );
-  if (isPending) return <p className={styles.empty}>Chargement des chunks…</p>;
+  if (isPending) return <Skeleton label="Chargement des chunks…" rows={8} />;
   if (isError) return <ErrorPanel error={error} onRetry={() => refetch()} />;
 
   const chunks = data.pages.flatMap((page) => page.items);
@@ -291,7 +309,8 @@ function ChunkList({ doc }: { doc: KnowledgeDocument }) {
   return (
     <section aria-label="Chunks du document">
       <p className={styles.muted}>
-        {total} chunk{total > 1 ? "s" : ""}, dans l'ordre du texte. C'est exactement ce que le modèle lira.
+        {total} chunk{total > 1 ? "s" : ""}, {chunks[0]?.audience === "public" ? "pour les agents et les clients" : "pour les agents seulement"}.
+        C'est exactement ce que le modèle lira.
       </p>
       <ol className={styles.chunks}>
         {chunks.map((chunk) => (
@@ -319,11 +338,7 @@ function ChunkCard({ chunk, flag }: { chunk: ChunkView; flag?: string }) {
       <header className={styles.chunkHeader}>
         <span className={styles.chunkPosition}>#{chunk.position}</span>
         <span className={styles.chunkSection}>{chunk.section}</span>
-        <span className={styles.chunkTags}>
-          <span className={styles.tag}>{chunk.audience === "public" ? "agents et clients" : "agents seulement"}</span>
-          {chunk.trust === "untrusted" && <span className={`${styles.tag} ${styles.tagWarning}`}>pas encore lu par le modèle</span>}
-          {flag && <span className={`${styles.tag} ${styles.tagFlag}`}>à vérifier</span>}
-        </span>
+        {flag && <span className={styles.tagFlag}>à vérifier</span>}
       </header>
       {flag && <p className={styles.chunkFlagReason}>{flag}</p>}
       {/* 5.7e-2 : l'étiquette que la RECHERCHE lit avec le chunk (embedding, plein texte, reranker).

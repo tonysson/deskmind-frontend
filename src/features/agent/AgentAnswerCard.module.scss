@@ -8,10 +8,36 @@
   overflow: hidden; // le pied de carte suit l'arrondi
 }
 
+// L'agent travaille : un halo sarcelle et bleu tourne autour de la carte.
+// @property : dit au navigateur que --halo est un ANGLE. Sans ça, il ne saurait pas l'animer.
+@property --halo {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.working {
+  border-color: transparent;
+  // Deux fonds l'un sur l'autre : la carte s'arrête au bord intérieur, le dégradé va jusque sous la bordure.
+  background:
+    linear-gradient($color-surface, $color-surface) padding-box,
+    conic-gradient(from var(--halo), $color-border 40%, $color-primary-dot 70%, #60a5fa 85%, $color-border) border-box;
+  border-width: 2px;
+  box-shadow: 0 0 32px -4px color-mix(in srgb, #{$color-primary-dot} 45%, transparent);
+  animation: turn 2.4s linear infinite;
+}
+
+@keyframes turn {
+  to {
+    --halo: 360deg;
+  }
+}
+
 .head {
   display: flex;
+  flex-wrap: wrap; // téléphone : la pastille passe sous le titre au lieu de l'écraser
   align-items: center;
-  gap: 12px;
+  gap: 6px 12px;
   padding: 18px 24px;
   border-bottom: 1px solid $color-border;
 
@@ -46,12 +72,26 @@
 .status {
   min-height: 1.5em;
   margin: 8px 0;
-  color: $color-muted;
-  font-style: italic;
+  // Le texte brille de gauche à droite tant que l'agent travaille (le fond passe À TRAVERS les lettres).
+  width: fit-content;
+  color: transparent;
+  background: linear-gradient(90deg, $color-muted 35%, $color-primary-dot 50%, $color-muted 65%) 0 0 / 300% 100%;
+  background-clip: text;
+  animation: shine 2s linear infinite;
 
   &:empty {
     min-height: 0;
     margin: 0;
+  }
+}
+
+@keyframes shine {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: 0 0;
   }
 }
 
@@ -72,12 +112,16 @@
 
 // Le brouillon : un encadré bleuté, le texte un peu plus grand (c'est ce qu'on va envoyer).
 .draft {
-  padding: 18px 22px;
+  padding: 14px 16px;
   border: 1px solid color-mix(in srgb, #{$color-primary} 18%, #{$color-border});
   border-radius: 14px;
   font-size: 1.02rem;
   line-height: 1.65;
   background: $color-primary-soft;
+
+  @include from-tablet {
+    padding: 18px 22px;
+  }
 }
 
 .handoff {
@@ -101,13 +145,24 @@
   color: $color-muted;
 }
 
+// Téléphone : la consigne, puis le bouton sur toute la largeur. Ensuite : côte à côte.
 .foot {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: $space-md;
+  flex-direction: column;
+  gap: 12px;
   padding: 16px 24px;
   border-top: 1px solid $color-border;
+
+  @include from-tablet {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-md;
+
+    button {
+      flex: none;
+    }
+  }
 }
 
 .hint {

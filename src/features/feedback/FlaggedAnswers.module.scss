@@ -4,13 +4,32 @@
   display: inline-flex;
   align-items: center;
   gap: $space-xs;
-  margin-bottom: $space-md;
+  min-height: $touch-target;
   font-size: 0.9rem;
   color: $color-muted;
   text-decoration: none;
 
   &:hover {
     color: $color-text;
+  }
+
+  svg {
+    transition: transform $duration $ease-out;
+  }
+
+  &:hover svg {
+    transform: translateX(-3px);
+  }
+}
+
+.title {
+  margin: 0 0 $space-xs;
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 1.2;
+
+  @include from-tablet {
+    font-size: 2.2rem;
   }
 }
 
@@ -19,41 +38,88 @@
   color: $color-muted;
 }
 
+// Tout est traité : une bonne nouvelle, pas une erreur.
 .empty {
-  display: flex;
-  align-items: center;
-  gap: $space-sm;
-  margin-top: $space-xl;
-  color: $color-success;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 12vh $space-md;
+  text-align: center;
+  color: $color-muted;
+
+  svg {
+    color: $color-primary;
+  }
+
+  p {
+    margin: 0;
+  }
 }
 
 .list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: $space-md;
-  margin: $space-lg 0;
+  margin: 20px 0;
   padding: 0;
   list-style: none;
+
+  li {
+    animation: arrive 0.4s $ease-out backwards;
+  }
+
+  @for $i from 2 through 5 {
+    li:nth-child(#{$i}) {
+      animation-delay: #{($i - 1) * 0.06}s;
+    }
+  }
 }
 
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+// ---------- Une réponse signalée ----------
 .card {
-  padding: 20px 24px;
+  padding: 18px;
   border: 1px solid $color-border;
   border-radius: $radius-lg;
   background: $color-surface;
   box-shadow: $shadow-card;
 
+  @include from-tablet {
+    padding: 22px 24px;
+  }
+
   h2 {
-    margin: 0 0 4px;
-    font-size: 1.1rem;
+    margin: 12px 0 0;
+    font-size: 1.15rem;
+    font-weight: 650;
+    line-height: 1.35;
     overflow-wrap: anywhere;
   }
 
+  // Le commentaire de l'utilisateur, avec ses mots.
   blockquote {
     margin: 12px 0 0;
     padding-left: 12px;
-    border-left: 3px solid $color-border;
+    border-left: 3px solid $color-warning-text;
     overflow-wrap: anywhere;
+  }
+}
+
+// Traitée : elle part à droite, comme une demande validée. La même durée que LEAVE_MS dans FlaggedAnswers.tsx.
+.leaving {
+  animation: leave 0.4s $ease-out forwards;
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+    transform: translateX(80px);
   }
 }
 
@@ -61,60 +127,126 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  margin: 10px 0 0;
-  font-family: $font-mono;
-  font-size: 0.8rem;
+  gap: 6px 12px;
+  margin: 0;
+  font-size: 0.85rem;
   color: $color-muted;
 }
 
 .reason {
   padding: 3px 11px;
   border-radius: 999px;
-  font-family: $font-sans;
-  font-size: 0.85rem;
   font-weight: 500;
   color: $color-warning-text;
   background: $color-warning-soft;
 }
 
-// La réponse telle que l'utilisateur l'a vue, dans un creux : c'est une pièce à examiner, pas le texte de la page.
+.understood {
+  margin: $space-xs 0 0;
+  font-size: 0.9rem;
+  color: $color-muted;
+}
+
+// La réponse telle que l'utilisateur l'a vue : repliée, on l'ouvre pour la comparer à ses sources.
 .answer {
-  margin: $space-md 0;
-  padding: 14px 18px;
-  border-radius: 14px;
-  background: $color-background;
+  margin-top: 12px;
+
+  summary {
+    width: fit-content;
+    padding: 10px 0; // une zone assez haute pour le doigt
+    font-size: 0.9rem;
+    color: $color-muted;
+    cursor: pointer;
+
+    &:hover {
+      color: $color-text;
+    }
+  }
+
+  > div {
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: $color-background;
+    overflow-wrap: anywhere;
+  }
 }
 
 .lookAt {
-  margin: 0 0 12px;
-  font-weight: 500;
+  display: flex;
+  gap: 10px;
+  margin: $space-sm 0 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 0.92rem;
+  background: color-mix(in srgb, #{$color-primary} 8%, transparent);
+
+  svg {
+    flex: none;
+    margin-top: 2px;
+    color: $color-primary;
+  }
 }
 
+// Téléphone : une action par ligne. Ensuite : sur une ligne, « traité » à droite.
 .actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: $space-sm;
 
   a {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: 7px;
-    padding: 7px 14px;
+    gap: $space-sm;
+    min-width: 0;
+    min-height: $touch-target;
+    padding: 0 14px;
     border: 1px solid $color-border;
     border-radius: $radius;
-    font-size: 0.9rem;
+    font-size: 0.92rem;
     color: $color-text;
     text-decoration: none;
+    transition: border-color $duration;
 
     &:hover {
-      border-color: $color-muted;
+      border-color: $color-primary;
+    }
+
+    svg {
+      flex: none;
+      color: $color-muted;
+    }
+
+    // Un titre de document très long se coupe avec « … », il n'élargit pas la carte.
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
   }
 
   button {
-    margin-left: auto;
+    min-height: $touch-target;
+  }
+
+  @include from-tablet {
+    display: flex;
+    flex-wrap: wrap;
+
+    a {
+      max-width: 320px;
+    }
+
+    button {
+      margin-left: auto;
+    }
+  }
+}
+
+.more {
+  width: 100%;
+
+  @include from-tablet {
+    width: auto;
   }
 }
 

@@ -1,6 +1,7 @@
 import { CopyButton } from "../../components/CopyButton";
 import { ErrorPanel } from "../../components/ErrorPanel";
 import { Markdown } from "../../components/Markdown";
+import { Skeleton } from "../../components/Skeleton";
 import { formatDateTime } from "../../lib/format-date";
 import { countWords, splitAgentAnswer } from "./agent-format";
 import { STOP_MESSAGE, statusText } from "./agent-labels";
@@ -27,7 +28,7 @@ export function AgentAnswerCard({ ticketId }: { ticketId: string }) {
   const wordsOf = parts?.draft ?? text;
 
   return (
-    <section className={styles.card} aria-labelledby={`answer-${ticketId}`}>
+    <section className={streaming ? `${styles.card} ${styles.working}` : styles.card} aria-labelledby={`answer-${ticketId}`}>
       <header className={styles.head}>
         <h2 id={`answer-${ticketId}`}>Réponse proposée</h2>
         {text && <span className={styles.chip}>À relire avant envoi</span>}
@@ -50,7 +51,9 @@ export function AgentAnswerCard({ ticketId }: { ticketId: string }) {
           </div>
         ) : !streaming && view ? (
           <p className={styles.empty}>Arrêté avant la fin.</p>
-        ) : !streaming && !loadingSaved ? (
+        ) : loadingSaved ? (
+          <Skeleton label="Chargement de la réponse…" rows={4} />
+        ) : !streaming ? (
           // État vide : on dit quoi faire, avec l'action sous la main.
           <div className={styles.emptyState}>
             <p className={styles.empty}>L'assistant consulte le compte, les factures et la documentation, puis propose une réponse.</p>

@@ -4,12 +4,10 @@ import { ConversationList } from "../features/ask/ConversationList";
 import styles from "../features/ask/Ask.module.scss";
 
 export const Route = createFileRoute("/ask")({
-  // 5.9c-3 : deux colonnes. Les conversations restent affichées, seul le contenu de droite change.
+  // 5.9c-3 : les conversations, puis le fil. ConversationList choisit sa forme : colonne sur bureau, panneau ailleurs.
   component: () => (
     <div className={styles.page}>
-      <aside className={styles.sidebar}>
-        <ConversationList />
-      </aside>
+      <ConversationList />
       <main className={styles.main}>
         <AskPanel />
       </main>

@@ -6,11 +6,16 @@
 body {
   margin: 0;
   font-family: $font-sans;
-  font-size: 15px;
+  font-size: 16px; // téléphone et tablette ; un peu plus dense sur bureau
   line-height: 1.5;
   color: $color-text;
-  background: $color-background;
+  // Une lueur sarcelle en haut de la page, qui s'éteint avant le contenu.
+  background: radial-gradient(ellipse 900px 420px at 50% 0, var(--color-halo), transparent) no-repeat $color-background;
   -webkit-font-smoothing: antialiased;
+
+  @include from-desktop {
+    font-size: 15px;
+  }
 }
 
 h1,
@@ -28,10 +33,19 @@ button {
   color: inherit; // sinon la couleur système des boutons, illisible en sombre
   background: $color-surface;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
+  transition:
+    border-color $duration,
+    background $duration,
+    box-shadow $duration $ease-out,
+    transform $duration $ease-out;
 
   &:hover:not(:disabled) {
     border-color: $color-muted;
+  }
+
+  // Le bouton s'enfonce un peu sous le doigt : on sent que l'appui a été pris.
+  &:active:not(:disabled) {
+    transform: scale(0.97);
   }
 
   &:disabled {
@@ -48,9 +62,10 @@ button {
 
   &:hover:not(:disabled) {
     border-color: $color-primary-fill;
-    opacity: 0.9;
+    box-shadow: $shadow-raised;
   }
 }
+
 // Invisible à l'écran, mais lu par les lecteurs d'écran (technique standard « visually hidden »).
 .visually-hidden {
   position: absolute;
@@ -64,15 +79,73 @@ button {
   border: 0;
 }
 
-// Champs de saisie : les couleurs du thème plutôt que celles du système (gris en sombre).
-textarea {
-  font: inherit;
-  color: inherit;
-  background: $color-surface;
+
+
+// Écran TACTILE, quelle que soit sa largeur (« coarse » = pointeur peu précis, le doigt).
+@media (pointer: coarse) {
+  button,
+  select,
+  .button-primary {
+    min-height: $touch-target;
+  }
+
+  // Un bouton au milieu d'une phrase (« parcours ton ordinateur ») garde la hauteur du texte.
+  p button {
+    min-height: 0;
+  }
+
+  // Sous 16 px, Safari sur iPhone zoome tout seul quand on touche un champ. Les écrans fixent leur propre
+  // taille avec une classe, plus forte que cette règle : « !important » est voulu ici.
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
 }
 
 // Un contour de focus visible dans les deux thèmes (clavier seulement, pas au clic de souris).
 :focus-visible {
   outline: 2px solid $color-primary;
   outline-offset: 2px;
+}
+
+// Changement de page (defaultViewTransition, dans router.ts) : l'ancienne s'efface vite, la nouvelle monte de 8 px.
+// « root » = toute la page, sauf ce qui a son propre view-transition-name (le repère du menu).
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+::view-transition-old(root) {
+  animation-duration: 0.12s;
+}
+
+::view-transition-new(root) {
+  animation: page-in 0.28s $ease-out;
+}
+
+::view-transition-group(nav-marker),::view-transition-group(ticket-title) {
+  animation-duration: 0.35s;
+  animation-timing-function: $ease-out;
+}
+
+// L'utilisateur a demandé moins de mouvement dans son système : on coupe tout, pour toute l'application.
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  // L'étoile ci-dessus n'atteint pas ces éléments-là : le navigateur les crée hors de la page.
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }

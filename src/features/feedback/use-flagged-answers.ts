@@ -31,10 +31,12 @@ export const flaggedAnswersQuery = () =>
     staleTime: 0, // les utilisateurs notent pendant qu'on lit : on relit à chaque affichage
   });
 
-export function useMarkReviewed() {
+// onReviewed : c'est enregistré, mais la liste pas encore relue. On attend sa promesse : la carte a le temps de sortir.
+export function useMarkReviewed(onReviewed: () => Promise<void>) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (exchangeId: string) => apiPut(`/feedback/${encodeURIComponent(exchangeId)}/reviewed`, {}),
+    onSuccess: onReviewed,
     // Succès OU erreur (404 : l'utilisateur a retiré son avis entre-temps) : la liste est périmée.
     // return : « Traité » reste grisé jusqu'à ce que la liste soit relue.
     onSettled: () => queryClient.invalidateQueries({ queryKey: flaggedAnswersQuery().queryKey }),

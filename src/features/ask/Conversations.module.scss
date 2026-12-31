@@ -1,0 +1,277 @@
+@use "../../styles/variables" as *;
+
+// 5.9c-3 : les conversations, sorties d'Ask.module.scss.
+
+// --- Téléphone et tablette : une barre au-dessus du fil ---
+
+.bar {
+  display: flex;
+  justify-content: space-between;
+  gap: $space-sm;
+  padding: $space-sm $space-md;
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: $space-sm;
+    font-size: 0.9rem;
+  }
+
+  @include from-tablet {
+    padding: $space-md $space-lg;
+  }
+
+  @include from-desktop {
+    display: none;
+  }
+}
+
+// --- La liste : un panneau qui entre par la gauche (popover), ou la colonne de gauche sur bureau ---
+
+.sidebar {
+  inset: 0 auto 0 0;
+  width: min(320px, 86vw);
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-right: 1px solid $color-border;
+  color: inherit;
+  background: $color-background;
+  box-shadow: $shadow-popover;
+  transform: translateX(-100%);
+  // allow-discrete : laisse l'animation de sortie se finir avant de cacher le panneau.
+  transition:
+    transform 0.3s $ease-out,
+    display 0.3s allow-discrete,
+    overlay 0.3s allow-discrete;
+
+  &:popover-open {
+    transform: none;
+
+    // D'où il part quand il s'ouvre.
+    @starting-style {
+      transform: translateX(-100%);
+    }
+  }
+
+  &::backdrop {
+    background: rgb(0 0 0 / 30%);
+  }
+
+  @include from-desktop {
+    position: static;
+    display: block;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    background: color-mix(in srgb, #{$color-surface-sunken} 75%, #{$color-background});
+    box-shadow: none;
+    transform: none;
+    transition: none;
+  }
+}
+
+.conversations {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 14px 0 0;
+  padding-top: calc(14px + env(safe-area-inset-top));
+
+  h2 {
+    margin: 18px 22px 6px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: $color-muted;
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  button {
+    width: 100%;
+    padding: 8px 12px;
+    border-color: transparent;
+    font-size: 0.9rem;
+    text-align: left;
+    background: transparent;
+
+    &:hover:not(:disabled) {
+      border-color: transparent;
+      background: $color-surface-sunken;
+    }
+
+    // Bloqué pendant une réponse, mais toujours lisible : toute la colonne ne doit pas pâlir à chaque question.
+    &:disabled {
+      opacity: 1;
+    }
+
+    // La conversation affichée à droite : en relief, comme le ticket ouvert.
+    &[aria-current="true"] {
+      border-color: $color-border;
+      background: $color-surface;
+      box-shadow: $shadow-card;
+    }
+  }
+
+  // 5.9c-4 : le « ⋯ », posé sur la ligne. Visible au survol, au clavier, menu ouvert, ou sur la conversation affichée.
+  li {
+    position: relative;
+  }
+
+  li > button:first-child {
+    padding-right: 42px;
+  }
+
+  .menuButton {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border-radius: 8px;
+    color: $color-muted;
+    opacity: 0;
+    transform: translateY(-50%);
+
+    &:hover:not(:disabled) {
+      color: $color-text;
+      background: color-mix(in srgb, #{$color-text} 8%, transparent);
+    }
+  }
+
+  li:hover .menuButton:not(:disabled),
+  .menuButton:focus-visible,
+  .menuButton[data-state="open"],
+  [aria-current="true"] + .menuButton:not(:disabled) {
+    opacity: 1;
+  }
+
+  // Écran tactile : pas de survol, donc toujours visible.
+  @media (hover: none) {
+    .menuButton:not(:disabled) {
+      opacity: 1;
+    }
+  }
+
+  // Téléphone et tablette : ce bouton est déjà dans la barre, au-dessus du fil.
+  .newConversation {
+    display: none;
+
+    @include from-desktop {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: auto;
+      margin: 0 10px;
+    }
+  }
+
+  .loadMore {
+    color: $color-muted;
+  }
+
+  .empty {
+    padding: 0 12px;
+    font-style: italic;
+    color: $color-muted;
+  }
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0; // sans lui, un enfant flex refuse de devenir plus petit que son contenu : rien ne défilerait
+  padding: 2px 10px 14px;
+  overflow-y: auto;
+}
+
+.date {
+  display: block;
+  font-family: $font-mono;
+  font-size: 0.78rem;
+  color: $color-muted;
+}
+
+.conversationTitle {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Le menu « ⋯ » est rendu dans le panneau, mais hors de la partie qui défile : elle ne peut pas le couper.
+.menu {
+  z-index: 10;
+  min-width: 170px;
+  padding: 5px;
+  border: 1px solid $color-border;
+  border-radius: 12px;
+  background: $color-surface;
+  box-shadow: $shadow-popover;
+}
+
+.menuDanger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  color: $color-danger;
+  cursor: pointer;
+
+  // data-highlighted : posé par Radix, à la souris comme au clavier.
+  &[data-highlighted] {
+    outline: none;
+    background: color-mix(in srgb, #{$color-danger} 10%, transparent);
+  }
+}
+
+.dialog {
+  width: min(420px, calc(100vw - 32px));
+  padding: $space-lg;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  color: $color-text;
+  background: $color-surface;
+  box-shadow: $shadow-popover;
+
+  &::backdrop {
+    background: rgb(0 0 0 / 45%);
+  }
+
+  h2 {
+    margin: 0 0 $space-sm;
+    font-size: 1.15rem;
+  }
+
+  p {
+    margin: 0 0 $space-md;
+    overflow-wrap: anywhere;
+  }
+}
+
+.dialogActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: $space-sm;
+
+  .danger {
+    color: #fff;
+    border-color: $color-danger;
+    background: $color-danger;
+  }
+}
+
+.error {
+  color: $color-danger;
+}

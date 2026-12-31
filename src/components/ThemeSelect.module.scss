@@ -1,21 +1,95 @@
 @use "../styles/variables" as *;
 
-// 4.10 : discret, poussé à droite de la barre (qui est claire, maintenant).
+// Téléphone et bureau : trois cases côte à côte. Tablette : l'une au-dessus de l'autre, la colonne est étroite.
 .theme {
-  display: flex;
-  align-items: center;
-  gap: $space-sm;
-  margin-left: auto;
-  font-family: $font-mono;
-  font-size: 0.85rem;
-  color: $color-muted;
+  --cell: 36px;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  min-width: 0; // un <fieldset> refuse de rétrécir sans cette ligne
+  margin: 0;
+  padding: 4px;
+  border: 0;
+  border-radius: 12px;
+  background: $color-surface-sunken;
 
-  select {
-    font: inherit;
-    padding: 6px 10px;
-    border: 1px solid $color-border;
-    border-radius: $radius;
-    color: $color-text;
+  @media (pointer: coarse) {
+    --cell: #{$touch-target};
+  }
+
+  // La pastille : une seule, qui glisse vers le thème choisi.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 4px auto 4px 4px;
+    width: calc((100% - 8px) / 3);
+    border-radius: 9px;
     background: $color-surface;
+    box-shadow: $shadow-card;
+    transform: translateX(calc(var(--chosen, 0) * 100%));
+    transition: transform 0.3s $ease-out;
+  }
+
+  &:has(label:nth-of-type(2) :checked) {
+    --chosen: 1;
+  }
+
+  &:has(label:nth-of-type(3) :checked) {
+    --chosen: 2;
+  }
+
+  label {
+    position: relative; // au-dessus de la pastille
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: var(--cell);
+    border-radius: 9px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: $color-muted;
+    cursor: pointer;
+    transition: color $duration;
+
+    &:hover,
+    &:has(:checked) {
+      color: $color-text;
+    }
+
+    &:has(:focus-visible) {
+      outline: 2px solid $color-primary;
+    }
+  }
+
+  // Dès la tablette, l'icône suffit. Le mot reste lu par les lecteurs d'écran, et affiché au survol (title).
+  @include from-tablet {
+    grid-template-columns: var(--cell);
+
+    &::before {
+      inset: 4px 4px auto;
+      width: auto;
+      height: var(--cell);
+      transform: translateY(calc(var(--chosen, 0) * 100%));
+    }
+
+    label span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+
+  @include from-desktop {
+    grid-template-columns: repeat(3, 1fr);
+
+    &::before {
+      inset: 4px auto 4px 4px;
+      width: calc((100% - 8px) / 3);
+      height: auto;
+      transform: translateX(calc(var(--chosen, 0) * 100%));
+    }
   }
 }

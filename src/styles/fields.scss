@@ -1,0 +1,248 @@
+@use "variables" as *;
+
+// L'apparence de TOUS les champs de l'application. Les écrans ne règlent plus que la place et la taille.
+// :where() a un poids nul : n'importe quelle règle d'un écran passe devant, sans « !important ».
+
+// ---------- Champs de texte et listes ----------
+:where(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea) {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: $touch-target;
+  padding: 9px 14px;
+  border: 1px solid $color-border;
+  border-radius: $radius;
+  font: inherit;
+  color: $color-text;
+  caret-color: $color-primary;
+  background-color: $color-surface;
+  box-shadow: 0 1px 2px rgb(16 24 40 / 5%);
+  transition:
+    border-color $duration,
+    box-shadow 0.25s $ease-out;
+}
+
+:where(input:not([type="checkbox"], [type="radio"], [type="file"]), textarea) {
+  width: 100%;
+}
+
+:where(input, textarea)::placeholder {
+  color: $color-muted;
+  opacity: 0.75;
+}
+
+@media (hover: hover) {
+  :where(input:not([type="checkbox"], [type="radio"]), select, textarea):hover {
+    border-color: color-mix(in srgb, #{$color-muted} 55%, #{$color-border});
+  }
+}
+
+// Le champ actif s'allume : une bordure sarcelle et un halo doux, à la place du contour du navigateur.
+:where(input:not([type="checkbox"], [type="radio"]), select, textarea):focus-visible {
+  --ring: #{$color-primary-dot};
+  border-color: $color-primary;
+  outline: 2px solid transparent; // invisible, sauf en contraste élevé (Windows), où les ombres disparaissent
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ring) 18%, transparent);
+}
+
+// Son libellé, juste au-dessus, prend la même couleur.
+label {
+  transition: color $duration;
+}
+
+label:has(+ :is(input, select, textarea):focus-visible) {
+  color: $color-primary;
+}
+
+// Une erreur : bordure rouge, et un petit « non » de la tête.
+:where(input, select, textarea)[aria-invalid="true"] {
+  --ring: #{$color-danger};
+  border-color: $color-danger;
+  animation: nudge 0.3s $ease-out;
+}
+
+@keyframes nudge {
+  25% {
+    transform: translateX(-4px);
+  }
+
+  75% {
+    transform: translateX(4px);
+  }
+}
+
+// Le remplissage automatique du navigateur peint le champ en bleu ou en jaune : on remet nos couleurs.
+:where(input):autofill {
+  -webkit-text-fill-color: $color-text;
+  box-shadow: inset 0 0 0 100px $color-surface;
+}
+
+// Le champ grandit avec le texte. Un navigateur qui ne connaît pas field-sizing garde la poignée pour l'agrandir.
+:where(textarea) {
+  display: block;
+  max-height: 50vh;
+  line-height: 1.5;
+  resize: vertical;
+  field-sizing: content;
+
+  @supports (field-sizing: content) {
+    resize: none;
+  }
+}
+
+// ---------- Listes déroulantes ----------
+:where(select) {
+  cursor: pointer;
+}
+
+// Partout : notre flèche, dessinée avec deux dégradés. La liste ouverte reste celle du système (Safari, Firefox).
+@supports not (appearance: base-select) {
+  :where(select) {
+    padding-right: 36px;
+    appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%);
+    background-position:
+      right 19px center,
+      right 14px center;
+    background-size: 5px 5px;
+    background-repeat: no-repeat;
+  }
+}
+
+// Chrome et Edge : la liste OUVERTE aussi prend notre style. C'est toujours un vrai <select> (clavier, lecteur d'écran).
+@supports (appearance: base-select) {
+  select,
+  ::picker(select) {
+    appearance: base-select;
+  }
+
+  :where(select) {
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  select::picker-icon {
+    content: "";
+    flex: none;
+    width: 7px;
+    height: 7px;
+    margin: -3px 3px 0 0;
+    border: solid $color-muted;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    transition: transform $duration $ease-out;
+  }
+
+  select:open::picker-icon {
+    transform: translateY(3px) rotate(225deg);
+  }
+
+  ::picker(select) {
+    margin-block: 6px;
+    padding: 6px;
+    border: 1px solid $color-border;
+    border-radius: 14px;
+    color: $color-text;
+    background: $color-surface;
+    box-shadow: $shadow-popover;
+    opacity: 0;
+    transform: translateY(-6px);
+    transition:
+      opacity $duration,
+      transform $duration $ease-out,
+      display $duration allow-discrete,
+      overlay $duration allow-discrete;
+  }
+
+  select:open::picker(select) {
+    opacity: 1;
+    transform: none;
+
+    @starting-style {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+
+  option {
+    display: flex;
+    align-items: center;
+    gap: $space-md;
+    min-height: 40px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    cursor: pointer;
+
+    @media (pointer: coarse) {
+      min-height: $touch-target;
+    }
+
+    &:hover,
+    &:focus-visible {
+      outline: none;
+      background: $color-surface-sunken;
+    }
+
+    &:checked {
+      font-weight: 600;
+      color: $color-primary;
+    }
+
+    &::checkmark {
+      order: 1; // la coche à droite, le texte à gauche
+      margin-left: auto;
+    }
+  }
+}
+
+// ---------- La croix des champs de recherche ----------
+[type="search"]::-webkit-search-cancel-button {
+  width: 13px;
+  height: 13px;
+  margin-left: $space-sm;
+  appearance: none;
+  background:
+    linear-gradient(45deg, transparent 45%, $color-muted 45% 55%, transparent 55%),
+    linear-gradient(-45deg, transparent 45%, $color-muted 45% 55%, transparent 55%);
+  cursor: pointer;
+}
+
+// ---------- Cases à cocher ----------
+:where([type="checkbox"]) {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 1.5px solid color-mix(in srgb, #{$color-muted} 60%, #{$color-border});
+  border-radius: 6px;
+  appearance: none;
+  background: $color-surface;
+  cursor: pointer;
+  transition:
+    border-color $duration,
+    background $duration;
+
+  // La coche : le bas et la droite d'un petit rectangle, penché.
+  &::before {
+    content: "";
+    width: 5px;
+    height: 10px;
+    margin-top: -3px;
+    border: solid $color-surface;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg) scale(0);
+    transition: transform $duration $ease-out;
+  }
+
+  &:checked {
+    border-color: $color-primary;
+    background: $color-primary;
+  }
+
+  &:checked::before {
+    transform: rotate(45deg) scale(1);
+  }
+}

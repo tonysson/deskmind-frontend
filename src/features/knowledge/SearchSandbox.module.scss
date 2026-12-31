@@ -1,0 +1,414 @@
+@use "../../styles/variables" as *;
+
+.page {
+  max-width: 1240px;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-xs;
+  min-height: $touch-target;
+  color: $color-muted;
+  text-decoration: none;
+  font-size: 0.9rem;
+
+  &:hover {
+    color: $color-text;
+  }
+
+  svg {
+    transition: transform $duration $ease-out;
+  }
+
+  &:hover svg {
+    transform: translateX(-3px);
+  }
+}
+
+.title {
+  margin: 0 0 $space-xs;
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 1.2;
+
+  @include from-tablet {
+    font-size: 2.2rem;
+  }
+}
+
+.muted {
+  margin: 0;
+  color: $color-muted;
+}
+
+// ---------- La question ----------
+// Téléphone : la question sur toute la largeur, puis le choix et le bouton côte à côte. Ensuite : une seule ligne.
+.form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: $space-sm;
+  margin: 20px 0;
+
+  input,
+  select {
+    min-width: 0;
+    min-height: $touch-target;
+    padding: 0 14px;
+    border: 1px solid $color-border;
+    border-radius: $radius;
+    color: $color-text;
+    background: $color-surface;
+
+    &:focus-visible {
+      outline: 2px solid $color-primary;
+      outline-offset: 1px;
+    }
+  }
+
+  input {
+    grid-column: 1 / -1;
+  }
+
+  button {
+    min-height: $touch-target;
+  }
+
+  @include from-tablet {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+
+    input {
+      grid-column: auto;
+    }
+  }
+}
+
+// Avant la première question : on dit à quoi sert l'écran, au lieu d'une page vide.
+.start {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 8vh $space-md;
+  text-align: center;
+  color: $color-muted;
+
+  svg {
+    color: $color-primary;
+  }
+
+  p {
+    max-width: 44ch;
+    margin: 0;
+  }
+}
+
+// ---------- Les trois moteurs ----------
+// Téléphone : un moteur à la fois, qu'on choisit ici ou en glissant le doigt.
+.tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-bottom: 12px;
+  padding: 4px;
+  border-radius: 12px;
+  background: $color-surface-sunken;
+
+  // La pastille blanche, une case à la fois (comme les filtres de Validations).
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 4px auto 4px 4px;
+    width: calc((100% - 8px) / 3);
+    border-radius: 9px;
+    background: $color-surface;
+    box-shadow: $shadow-card;
+    transition: transform 0.3s $ease-out;
+  }
+
+  &:has(:nth-child(2)[aria-pressed="true"])::before {
+    transform: translateX(100%);
+  }
+
+  &:has(:nth-child(3)[aria-pressed="true"])::before {
+    transform: translateX(200%);
+  }
+
+  button {
+    position: relative; // au-dessus de la pastille
+    min-height: $touch-target;
+    border: none;
+    color: $color-muted;
+    background: none;
+    transition: color $duration;
+
+    &[aria-pressed="true"] {
+      color: $color-text;
+    }
+  }
+
+  @include from-tablet {
+    display: none;
+  }
+}
+
+// Téléphone : chaque moteur prend toute la largeur. Tablette : deux, et le troisième dépasse. Bureau : les trois.
+.columns {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 100%;
+  align-items: start;
+  gap: $space-md;
+  margin: 0 (-$space-md); // d'un bord à l'autre de l'écran
+  padding: 0 $space-md 12px;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory; // le doigt lâche : la colonne se cale toute seule
+  scroll-padding: $space-md;
+  scrollbar-width: none;
+
+  @include from-tablet {
+    grid-auto-columns: 46%;
+    gap: 12px;
+    margin: 0 (-$space-lg);
+    padding: 4px $space-lg 12px;
+    scroll-padding: $space-lg;
+  }
+
+  @include from-desktop {
+    grid-auto-columns: minmax(0, 1fr);
+    margin: 0;
+    padding: 0 0 12px;
+    overflow: visible;
+  }
+}
+
+// Téléphone : pas de cadre, les résultats sont déjà des cartes. Ensuite : une carte par moteur.
+.column {
+  min-width: 0;
+  scroll-snap-align: start;
+  animation: arrive 0.4s $ease-out backwards;
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 $space-sm;
+    margin-bottom: 12px;
+  }
+
+  h2 {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 650;
+
+    @include from-tablet {
+      flex-basis: auto;
+    }
+  }
+
+  header p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: $color-muted;
+  }
+
+  ol {
+    display: grid;
+    gap: $space-sm;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @include from-tablet {
+    padding: $space-md;
+    border: 1px solid $color-border;
+    border-radius: $radius-lg;
+    background: $color-surface;
+    box-shadow: $shadow-card;
+
+    &:nth-child(2) {
+      animation-delay: 0.08s;
+    }
+
+    &:nth-child(3) {
+      animation-delay: 0.16s;
+    }
+
+    header p {
+      flex-basis: 100%;
+      margin-top: 2px;
+    }
+  }
+}
+
+// Téléphone : le nom est déjà dans l'onglet choisi.
+.columnName {
+  display: none;
+
+  @include from-tablet {
+    display: inline;
+    margin-right: $space-sm;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.duration {
+  order: 1; // après l'explication, à droite
+  font-size: 0.85rem;
+  color: $color-muted;
+
+  @include from-tablet {
+    order: 0;
+  }
+}
+
+// Le moteur que /ask utilise vraiment : une bordure et une étiquette, pour ne pas le chercher.
+.columnUsed {
+  @include from-tablet {
+    border-color: color-mix(in srgb, #{$color-primary} 55%, #{$color-border});
+  }
+}
+
+.usedTag {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  vertical-align: 2px;
+  color: $color-primary;
+  background: color-mix(in srgb, #{$color-primary} 12%, transparent);
+}
+
+.none {
+  margin: 0;
+  padding: $space-lg 0;
+  text-align: center;
+  color: $color-muted;
+}
+
+// ---------- Un résultat ----------
+.hit {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 12px;
+  padding: 12px;
+  border: 1px solid $color-border;
+  border-radius: 14px;
+  background: $color-surface;
+  transition:
+    border-color $duration,
+    background $duration,
+    box-shadow $duration,
+    transform $duration $ease-out;
+
+  @include from-tablet {
+    border-color: transparent;
+    background: $color-surface-sunken;
+  }
+}
+
+// Le même chunk, survolé dans une autre colonne : il s'allume ici.
+// Seulement avec une souris : sur téléphone, on ne voit qu'un moteur, un cadre vert n'y voudrait rien dire.
+.hitHighlighted {
+  @media (hover: hover) {
+    border-color: $color-primary;
+    background: color-mix(in srgb, #{$color-primary} 22%, #{$color-surface});
+    box-shadow:
+      0 0 0 2px $color-primary,
+      0 6px 18px color-mix(in srgb, #{$color-primary} 35%, transparent);
+    transform: translateY(-2px);
+  }
+}
+
+.rank {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: $color-muted;
+  background: $color-surface-sunken;
+
+  @include from-tablet {
+    background: $color-surface;
+  }
+}
+
+.rank.rankFirst {
+  color: $color-on-primary;
+  background: $color-primary;
+}
+
+.hitTitle {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.hitSource {
+  margin: 2px 0 0;
+  overflow: hidden;
+  font-size: 0.8rem;
+  color: $color-muted;
+  text-overflow: ellipsis;
+  white-space: nowrap; // un nom long se coupe avec « … »
+}
+
+.excerpt {
+  display: -webkit-box;
+  margin: 6px 0 0;
+  overflow: hidden;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: $color-muted;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.hitFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 0;
+  font-size: 0.78rem;
+  color: $color-muted;
+}
+
+.elsewhere {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-weight: 500;
+  color: $color-primary;
+  background: color-mix(in srgb, #{$color-primary} 12%, transparent);
+}
+
+.score {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.footnote {
+  margin: $space-sm 0 0;
+  font-size: 0.85rem;
+  color: $color-muted;
+}

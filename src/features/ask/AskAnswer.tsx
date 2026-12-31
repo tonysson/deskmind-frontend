@@ -19,7 +19,7 @@ export function AskAnswer({ request }: { request: AskRequest }) {
   const phase = PHASE_LABEL[view?.phase ?? "waiting"]; // vide pendant l'écriture : le texte qui avance suffit
 
   return (
-    <article className={styles.exchange}>
+    <article className={`${styles.exchange} ${styles.live} ${streaming ? styles.writing : ""}`}>
       <QuestionBubble question={request.question} scope={request.scope} />
 
       {/* 5.9b : ce que l'assistant a compris d'une question de suivi. S'il s'est trompé, on le voit tout de suite. */}
@@ -27,6 +27,11 @@ export function AskAnswer({ request }: { request: AskRequest }) {
 
       {streaming && phase && (
         <p className={styles.phase} role="status">
+          <span className={styles.dots} aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </span>
           {phase}
         </p>
       )}

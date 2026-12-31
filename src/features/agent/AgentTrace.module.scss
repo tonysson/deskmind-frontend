@@ -96,13 +96,54 @@
   }
 }
 
+// En direct seulement : chaque étape entre en glissant, le trait descend vers elle, et la pastille « saute » à la fin.
+// Une trace déjà finie qu'on rouvre s'affiche d'un coup.
+.live {
+  .item {
+    animation: step-in 0.4s $ease-out;
+  }
+
+  .item::before {
+    transform-origin: top;
+    animation: draw 0.4s $ease-out;
+  }
+
+  .ok .marker,
+  .error .marker {
+    animation: pop 0.35s $ease-out;
+  }
+}
+
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes draw {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.4);
+  }
+
+  60% {
+    transform: scale(1.15);
+  }
+}
+
 .details {
   min-width: 0;
 
   summary {
     display: flex;
-    align-items: baseline;
-    gap: $space-sm;
+    flex-direction: column; // le tour et la durée SOUS le nom : la colonne est étroite, sur téléphone comme sur bureau
+    padding-block: 3px; // aligne le nom sur la pastille, et donne plus de prise au doigt
     cursor: pointer;
     list-style: none; // pas de triangle : toute la ligne est cliquable
 
@@ -125,14 +166,14 @@
 }
 
 .name {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-weight: 500;
 }
 
 .meta {
-  margin-left: auto;
   font-family: $font-mono;
   font-size: 0.78rem;
-  white-space: nowrap;
   color: $color-muted;
 }
 

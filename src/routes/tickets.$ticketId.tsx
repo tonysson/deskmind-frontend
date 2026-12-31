@@ -2,6 +2,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { ErrorPanel } from "../components/ErrorPanel";
 import { NotFound } from "../components/NotFound";
+import { Skeleton } from "../components/Skeleton";
 import { AgentAnswerCard } from "../features/agent/AgentAnswerCard";
 import { AgentTrace } from "../features/agent/AgentTrace";
 import { TicketApprovals } from "../features/approvals/TicketApprovals";
@@ -11,7 +12,6 @@ import { TicketResolution } from "../features/tickets/TicketResolution";
 import { ticketQuery } from "../features/tickets/use-tickets";
 import { ApiError } from "../lib/api";
 import { formatDateTime } from "../lib/format-date";
-import styles from "../styles/shell.module.scss";
 import page from "../styles/ticket-page.module.scss";
 
 export const Route = createFileRoute("/tickets/$ticketId")({
@@ -26,7 +26,8 @@ export const Route = createFileRoute("/tickets/$ticketId")({
       throw error; // le reste (réseau, 500…) part dans errorComponent
     }
   },
-  pendingComponent: () => <p className={styles.placeholder}>Chargement du ticket…</p>,
+  pendingMs: 300, // le ticket met plus de 0,3 s à arriver : on montre les silhouettes (par défaut, le routeur attend 1 s)
+  pendingComponent: () => <Skeleton label="Chargement du ticket…" rows={8} />,
   notFoundComponent: TicketNotFound,
   errorComponent: TicketError,
   component: TicketPage,
@@ -47,11 +48,11 @@ function TicketPage() {
           <span className={page.id}>#{ticket.id}</span>
           <span>Reçu le {formatDateTime(ticket.createdAt)}</span>
           {ticket.customerId ? (
-            <span>· Client {ticket.customerId}</span>
+            <span>Client {ticket.customerId}</span>
           ) : (
-            <span className={page.warning}>· Aucun client associé</span>
+            <span className={page.warning}>Aucun client associé</span>
           )}
-          {ticket.requesterEmail && <span>· {ticket.requesterEmail}</span>}
+          {ticket.requesterEmail && <span className={page.email}>{ticket.requesterEmail}</span>}
         </p>
         <h1 className={page.title}>{ticket.subject}</h1>
         {/* Le message du client, présenté comme une bulle de messagerie. */}
@@ -64,7 +65,8 @@ function TicketPage() {
         <TicketAttachments key={`images-${ticket.id}`} ticketId={ticket.id} closed={closed} />
       </header>
 
-      {/* Deux colonnes : la réponse au centre (ce qu'on envoie), le contexte à droite (résumé, trace). */}
+      {/* Bureau : la réponse au centre (ce qu'on envoie), le contexte à droite (résumé, trace).
+          Téléphone : une colonne, et le contexte remonte juste sous la réponse (voir .main dans le CSS). */}
       <div className={page.columns}>
         <div className={page.main}>
           {!closed && <AgentAnswerCard key={`answer-${ticket.id}`} ticketId={ticket.id} />}

@@ -1,5 +1,15 @@
 @use "../../styles/variables" as *;
 
+.title {
+  margin: 0 0 $space-xs;
+  font-size: 1.7rem;
+  font-weight: 650;
+
+  @include from-tablet {
+    font-size: 2.2rem;
+  }
+}
+
 .muted,
 .note {
   margin: 0;
@@ -18,9 +28,21 @@
   border-radius: $radius-lg;
   list-style: none;
   background: $color-surface;
+  box-shadow: $shadow-card;
 
   li {
-    padding: 18px 24px;
+    padding: 18px;
+
+    @include from-tablet {
+      padding: 18px 24px;
+    }
+  }
+
+  // Les barres se remplissent l'une après l'autre.
+  @for $i from 2 through 5 {
+    li:nth-child(#{$i}) .bar span {
+      animation-delay: #{($i - 1) * 0.12}s;
+    }
   }
 
   li + li {
@@ -53,6 +75,15 @@
     display: block;
     height: 100%;
     border-radius: 4px;
-    background: $color-primary;
+    background: linear-gradient(90deg, $color-primary, $color-primary-dot);
+    transform-origin: left;
+    animation: fill 0.9s $ease-out backwards;
+  }
+}
+
+// scaleX, pas width : le navigateur n'a pas à recalculer la page à chaque image.
+@keyframes fill {
+  from {
+    transform: scaleX(0);
   }
 }

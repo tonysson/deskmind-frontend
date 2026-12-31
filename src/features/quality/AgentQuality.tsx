@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { ErrorPanel } from "../../components/ErrorPanel";
+import { Skeleton } from "../../components/Skeleton";
 import { FlaggedAgentAnswers } from "./FlaggedAgentAnswers";
 import { agentQualityQuery, type WeeklyQuality } from "./use-agent-quality";
 import styles from "./AgentQuality.module.scss";
@@ -16,13 +17,13 @@ export function AgentQuality() {
 
   return (
     <>
-      <h1>Qualité des réponses</h1>
+      <h1 className={styles.title}>Qualité des réponses</h1>
       <p className={styles.muted}>Ce que l'équipe pense des réponses de l'agent IA, semaine par semaine.</p>
 
       {isError ? (
         <ErrorPanel error={error} onRetry={() => refetch()} />
       ) : !weeks ? (
-        <p className={styles.muted}>Chargement…</p>
+        <Skeleton label="Chargement des semaines…" rows={6} />
       ) : weeks.length === 0 ? (
         <p className={styles.muted}>Aucune réponse pour l'instant. Ouvre un ticket et clique sur « Assister ».</p>
       ) : (

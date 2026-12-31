@@ -8,7 +8,7 @@
 // La « question » : la même bulle à droite que sur /ask, en mono car c'est une adresse ou un identifiant.
 .asked {
   width: fit-content;
-  max-width: 80%;
+  max-width: 100%;
   margin: 0 0 $space-xl auto;
   padding: 10px 16px;
   border-radius: 16px;
@@ -16,12 +16,20 @@
   font-size: 0.9rem;
   overflow-wrap: anywhere; // une adresse n'a pas d'espace où couper
   background: $color-surface-sunken;
+
+  @include from-tablet {
+    max-width: 80%;
+  }
 }
 
+// Téléphone : le logo au-dessus du texte, qui garde toute la largeur. Ensuite : côte à côte.
 .answer {
   display: grid;
-  grid-template-columns: auto 1fr;
   gap: 16px;
+
+  @include from-tablet {
+    grid-template-columns: auto 1fr;
+  }
 
   h1 {
     margin: 0;
@@ -63,7 +71,10 @@
   gap: 10px;
 
   a {
-    padding: 8px 16px;
+    display: inline-flex;
+    align-items: center;
+    min-height: $touch-target;
+    padding: 0 18px;
     border: 1px solid $color-border;
     border-radius: $radius;
     font-weight: 500;
@@ -85,16 +96,5 @@
     &:hover {
       opacity: 0.9;
     }
-  }
-}
-
-// Petit écran : le logo passe au-dessus du texte, qui garde toute la largeur.
-@media (max-width: 560px) {
-  .answer {
-    grid-template-columns: 1fr;
-  }
-
-  .asked {
-    max-width: 100%;
   }
 }

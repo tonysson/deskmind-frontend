@@ -3,17 +3,26 @@
 // La page d'un ticket (4.10c) : en-tête, puis deux colonnes.
 .ticket {
   max-width: 1280px;
+  container-type: inline-size; // les colonnes ci-dessous regardent la place de CETTE page, pas celle de la fenêtre
 }
 
 .meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 6px 14px;
   margin: 0 0 $space-md;
   font-family: $font-mono;
-  font-size: 0.88rem;
+  font-size: 0.8rem;
   color: $color-muted;
+
+  @include from-tablet {
+    font-size: 0.88rem;
+  }
+}
+
+.email {
+  overflow-wrap: anywhere; // une adresse très longue passe à la ligne au lieu de déborder
 }
 
 .id {
@@ -28,8 +37,10 @@
 }
 
 .title {
+  width: fit-content;
   margin: 0 0 $space-md;
-  font-size: clamp(2rem, 3.2vw, 2.9rem);
+  view-transition-name: ticket-title; // vient de la liste (TicketList.module.scss)
+  font-size: clamp(1.6rem, 3.2vw, 2.9rem);
   font-weight: 650;
   line-height: 1.1;
   letter-spacing: -0.03em;
@@ -39,7 +50,11 @@
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  margin-bottom: $space-xl;
+  margin-bottom: $space-md;
+
+  @include from-desktop {
+    margin-bottom: $space-lg;
+  }
 }
 
 .avatar {
@@ -64,15 +79,15 @@
   white-space: pre-wrap; // le message du client garde ses retours à la ligne
 }
 
-// Colonne principale large, colonne de contexte ~ 380 px. Sous 1100 px : l'une sous l'autre.
+// L'une sous l'autre, puis côte à côte dès que la page a la place (menu et liste déjà déduits).
 .columns {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 380px;
+  grid-template-columns: minmax(0, 1fr);
   gap: $space-lg;
   align-items: start;
 
-  @media (width < 1100px) {
-    grid-template-columns: 1fr;
+  @container (width >= 780px) {
+    grid-template-columns: minmax(0, 1fr) 320px;
   }
 }
 
@@ -82,4 +97,23 @@
   flex-direction: column;
   gap: $space-lg;
   min-width: 0;
+}
+
+// Une seule colonne : sans aide, la trace de l'agent finirait tout en bas, après les demandes et la solution.
+// « contents » efface la boîte .main : ses cartes et .aside deviennent voisines, donc on peut choisir leur ordre.
+.main {
+  @container (width < 780px) {
+    display: contents;
+
+    > :first-child {
+      order: -2; // 1. la réponse
+    }
+  }
+}
+
+.aside {
+  @container (width < 780px) {
+    flex-direction: column-reverse; // la trace d'abord : c'est elle qu'on suit pendant que l'agent travaille
+    order: -1; // 2. la trace et le résumé ; le reste suit
+  }
 }

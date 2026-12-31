@@ -1,0 +1,351 @@
+@use "../../styles/variables" as *;
+
+// ---------- En-tête ----------
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: $space-md;
+  margin-bottom: 20px;
+
+  h1 {
+    margin: 0 0 $space-xs;
+    font-size: 1.7rem;
+    font-weight: 650;
+    line-height: 1.2;
+
+    @include from-tablet {
+      font-size: 2.2rem;
+    }
+  }
+
+  p {
+    margin: 0;
+    color: $color-muted;
+  }
+
+  b {
+    font-weight: 600;
+    color: $color-text;
+  }
+}
+
+.refresh {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: $touch-target;
+  height: $touch-target;
+  padding: 0;
+
+  &:disabled svg {
+    animation: turn 0.8s linear infinite;
+  }
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// ---------- Les cartes ----------
+.card {
+  margin-bottom: $space-md;
+  padding: 18px;
+  border: 1px solid $color-border;
+  border-radius: $radius-lg;
+  background: $color-surface;
+  box-shadow: $shadow-card;
+  animation: arrive 0.4s $ease-out backwards;
+
+  & + & {
+    animation-delay: 0.08s;
+  }
+
+  & + & + & {
+    animation-delay: 0.16s;
+  }
+
+  @include from-tablet {
+    padding: $space-lg;
+  }
+
+  h2 {
+    margin: 0 0 $space-md;
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+// ---------- Le budget : LA réponse de la page ----------
+.budget {
+  --level: #{$color-primary};
+
+  &[data-state="reached"] {
+    --level: #{$color-warning};
+  }
+
+  &[data-state="blocked"] {
+    --level: #{$color-danger};
+  }
+}
+
+.spent {
+  margin: 0;
+  color: $color-muted;
+
+  strong {
+    display: block;
+    font-size: 2.6rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: $color-text;
+
+    @include from-tablet {
+      font-size: 3.2rem;
+    }
+  }
+}
+
+.meter {
+  height: 12px;
+  margin: 18px 0 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: $color-surface-sunken;
+
+  span {
+    display: block;
+    height: 100%;
+    min-width: 12px; // une toute petite dépense reste visible
+    border-radius: inherit;
+    background: var(--level);
+    transform-origin: left;
+    transition: width 0.4s $ease-out;
+    animation: fill 0.9s $ease-out backwards;
+  }
+}
+
+.meterLegend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px $space-md;
+  margin: 0;
+  font-size: 0.9rem;
+  color: $color-muted;
+
+  b {
+    font-weight: 600;
+    color: $color-text;
+  }
+}
+
+.notice {
+  display: flex;
+  gap: 12px;
+  margin: $space-md 0 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 0.92rem;
+  background: color-mix(in srgb, var(--level) 12%, transparent);
+
+  svg {
+    flex: none;
+    margin-top: 2px;
+    color: var(--level);
+  }
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $space-md;
+  margin: 20px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid $color-border;
+
+  dt {
+    font-size: 0.85rem;
+    color: $color-muted;
+  }
+
+  dd {
+    margin: 2px 0 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .over {
+    color: $color-warning-text;
+  }
+}
+
+// ---------- Détail par jour ----------
+.days {
+  summary {
+    width: fit-content;
+    padding: 10px 0; // une zone assez haute pour le doigt
+    font-size: 0.9rem;
+    color: $color-muted;
+    cursor: pointer;
+
+    &:hover {
+      color: $color-text;
+    }
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+  }
+
+  th,
+  td {
+    padding: 10px 0 10px $space-md;
+    border-top: 1px solid $color-border;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  th:first-child {
+    padding-left: 0;
+    text-align: left;
+  }
+
+  td:last-child {
+    font-weight: 600;
+  }
+
+  thead th {
+    border-top: 0;
+    font-size: 0.85rem;
+    color: $color-muted;
+  }
+
+  tbody th::first-letter {
+    text-transform: uppercase; // « samedi 26 décembre » en début de ligne
+  }
+
+  // Téléphone : le jour et le total. Le détail par service se lit dans le graphique.
+  .perService {
+    display: none;
+
+    @include from-tablet {
+      display: table-cell;
+    }
+  }
+}
+
+// ---------- Par service ----------
+// Le même dessin que « Dernière indexation » : icône, nom, prix, et la part du total.
+.services {
+  display: grid;
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px 12px;
+  }
+
+  // Les couleurs du graphique : on reconnaît le service sans relire son nom.
+  [data-service] {
+    --service: light-dark(#0d9488, #14a394);
+  }
+
+  [data-service="rerank"] {
+    --service: #8b5cf6;
+  }
+}
+
+.serviceIcon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  color: var(--service);
+  background: color-mix(in srgb, var(--service) 14%, transparent);
+}
+
+.serviceName {
+  display: grid;
+  line-height: 1.35;
+
+  b {
+    font-weight: 600;
+  }
+
+  span {
+    font-size: 0.85rem;
+    color: $color-muted;
+  }
+}
+
+.servicePrice {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+
+  span {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: $color-muted;
+  }
+}
+
+.share {
+  grid-column: 1 / -1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: $color-surface-sunken;
+
+  span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--service);
+    transform-origin: left;
+    animation: fill 0.9s 0.2s $ease-out backwards;
+  }
+}
+
+.empty {
+  margin: 0;
+  padding: $space-xl $space-md;
+  text-align: center;
+  color: $color-muted;
+}
+
+.note {
+  margin: 0;
+  font-size: 0.8rem;
+  color: $color-muted;
+}

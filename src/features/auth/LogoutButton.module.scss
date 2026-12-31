@@ -1,30 +1,64 @@
 @use "../../styles/variables" as *;
 
+// La dernière ligne du menu : même forme que les autres entrées, à chaque taille d'écran.
 .logout {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  margin-left: -$space-md; // rapproché du choix du thème
-  border: 1px solid $color-border;
-  border-radius: $radius;
-  color: $color-text;
-  background: $color-surface;
-  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 14px;
+  border: 0;
+  font-size: 1rem;
+  text-align: left;
+  color: $color-muted;
+  background: none;
 
   &:hover:not(:disabled) {
-    border-color: $color-muted;
+    color: $color-danger;
+    background: color-mix(in srgb, #{$color-danger} 8%, transparent);
   }
 
-  &:disabled {
-    opacity: 0.6;
-    cursor: default;
+  @include from-tablet {
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    padding: 6px 2px;
+    font-size: 0.72rem;
+  }
+
+  @include from-desktop {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 10px;
+    min-height: 42px;
+    padding: 8px 12px;
+    font-size: 0.9rem;
+  }
+}
+
+.short {
+  display: none;
+
+  @include from-tablet {
+    display: inline;
+  }
+
+  @include from-desktop {
+    display: none;
+  }
+}
+
+.label {
+  @include from-tablet {
+    display: none;
+  }
+
+  @include from-desktop {
+    display: inline;
   }
 }
 
 .failed {
   color: $color-danger;
-  border-color: $color-danger;
 }

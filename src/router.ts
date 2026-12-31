@@ -12,6 +12,10 @@ export const router = createRouter({
   // si une donnée est fraîche (staleTime). Un seul cache, une seule règle.
   defaultPreloadStaleTime: 0,
   scrollRestoration: true,
+  // Changer de page passe par les View Transitions du navigateur : fondu, et le repère du menu qui glisse.
+  // false = pas d'animation à l'ouverture de l'application, ni si la page reste la même (filtre, recherche dans l'URL).
+  // Un navigateur qui ne les connaît pas change de page comme avant.
+  defaultViewTransition: { types: ({ fromLocation, pathChanged }) => (fromLocation && pathChanged ? [] : false) },
   // Adresse inconnue → toujours la page « introuvable » de __root. Sans ça (mode "fuzzy", le défaut),
   // /tickets/12/nimporte-quoi affiche le ticket 12, comme si l'adresse était bonne.
   notFoundMode: "root",

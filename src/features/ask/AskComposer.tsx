@@ -76,6 +76,7 @@ export function AskComposer({ continuing }: { continuing: boolean }) {
                   aria-invalid={invalid}
                   aria-describedby={`${field.name}-error ${field.name}-count`}
                   placeholder={continuing ? "Répondre…" : "Pose une question sur la documentation…"}
+                  enterKeyHint="send" // le clavier du téléphone affiche « Envoyer » à la place de « Retour »
                   rows={1}
                 />
                 <FieldError id={`${field.name}-error`} errors={field.state.meta.errors} show={show} />
@@ -89,7 +90,7 @@ export function AskComposer({ continuing }: { continuing: boolean }) {
             {(field) => (
               <label>
                 <input type="checkbox" checked={field.state.value} onChange={(e) => field.handleChange(e.target.checked)} />
-                Réponse à transmettre au client (sources publiques uniquement)
+                Pour le client (sources publiques)
               </label>
             )}
           </form.Field>
@@ -99,17 +100,17 @@ export function AskComposer({ continuing }: { continuing: boolean }) {
           {/* Une seule place pour deux boutons : envoyer, ou arrêter la réponse qui s'écrit.
               key : deux boutons distincts pour React. Sans elle, un double-clic sur « Demander » arrêterait la réponse. */}
           {answering ? (
-            <button key="stop" type="button" onClick={() => stopAnswer(queryClient)}>
-              Arrêter <Square size={12} fill="currentColor" aria-hidden="true" />
+            <button key="stop" type="button" onClick={() => stopAnswer(queryClient)} aria-label="Arrêter">
+              <span>Arrêter</span> <Square size={12} fill="currentColor" aria-hidden="true" />
             </button>
           ) : (
-            <button key="send" type="submit">
-              Demander <ArrowUp size={16} aria-hidden="true" />
+            <button key="send" type="submit" aria-label="Demander">
+              <span>Demander</span> <ArrowUp size={18} aria-hidden="true" />
             </button>
           )}
         </div>
       </form>
-      {continuing && <p className={styles.disclaimer}>DeskMind est une IA et peut se tromper. Vérifie les sources avant de répondre au client.</p>}
+      {continuing && <p className={styles.disclaimer}>DeskMind peut se tromper. Vérifie les sources.</p>}
     </div>
   );
 }
