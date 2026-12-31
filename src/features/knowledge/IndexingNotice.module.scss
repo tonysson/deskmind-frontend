@@ -1,0 +1,33 @@
+@use "../../styles/variables" as *;
+
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+
+  svg {
+    flex: none;
+    margin-top: 2px;
+    color: $color-primary;
+  }
+
+  p {
+    margin: 2px 0 0;
+    font-size: 0.9rem;
+    color: $color-muted;
+  }
+}
+
+.late svg {
+  color: $color-warning-text;
+}
+
+.turning {
+  animation: turn 1.6s linear infinite;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}

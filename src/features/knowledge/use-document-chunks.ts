@@ -1,4 +1,4 @@
-import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
+import { infiniteQueryOptions, keepPreviousData, queryOptions } from "@tanstack/react-query";
 import { apiGet } from "../../lib/api";
 import { isInProgress, type ChunkPage, type KnowledgeDocument } from "./types";
 import { POLL_WHILE_INDEXING_MS } from "./use-documents";
@@ -39,4 +39,5 @@ export const documentChunksQuery = (doc: KnowledgeDocument) =>
     },
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
+    placeholderData: keepPreviousData
   });

@@ -4,11 +4,13 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Binary, Check, ChevronDown, ScanSearch, ShieldAlert, Tag, type LucideIcon } from "lucide-react";
 import { ErrorPanel } from "../../components/ErrorPanel";
 import { Markdown } from "../../components/Markdown";
+import { PersonEmail } from "../../components/PersonEmail";
 import { Skeleton } from "../../components/Skeleton";
 import { describeError } from "../../lib/describe-error";
 import { formatDateTime } from "../../lib/format-date";
 import { PublicationBadge, StatusBadge } from "./DocumentBadges";
 import { CHUNK_MAX_CHARS, chunkAnchor, chunkPositionOf, chunkSize, formatDuration, formatUsd, PERSONAL_DATA_LABEL, publishHint } from "./format";
+import { IndexingNotice } from "./IndexingNotice";
 import { isInProgress, type ChunkView, type ContextReport, type DocumentRejection, type DocumentReview, type KnowledgeDocument } from "./types";
 import { documentChunksQuery } from "./use-document-chunks";
 import { usePublishDocument } from "./use-document-actions";
@@ -19,6 +21,9 @@ import styles from "./ChunkExplorer.module.scss";
 // c'est ici qu'on le voit.
 export function ChunkExplorer({ doc }: { doc: KnowledgeDocument }) {
   const hint = publishHint(doc);
+  // Un document PUBLIÉ qui repasse chez le worker : c'est le texte qu'on vient de relire, seule sa fiabilité change.
+  // On le garde à l'écran. On n'attend le worker que pour un fichier nouveau ou modifié.
+  const waiting = isInProgress(doc) && doc.publication !== "published";
   return (
     <>
       <Link to="/knowledge" className={styles.back}>
@@ -32,15 +37,25 @@ export function ChunkExplorer({ doc }: { doc: KnowledgeDocument }) {
           <PublicationBadge publication={doc.publication} />
         </div>
         <p className={styles.muted}>Mis à jour le {formatDateTime(doc.updatedAt)}</p>
+        {doc.origin === "upload" && (
+          <p className={styles.muted}>
+            Importé par <PersonEmail email={doc.uploadedByEmail} />
+          </p>
+        )}
+        {doc.publishedBy && (
+          <p className={styles.muted}>
+            Publié par <PersonEmail email={doc.publishedByEmail} />
+          </p>
+        )}
         {hint && <p className={styles.muted}>{hint}.</p>}
       </header>
       {/* 5.5c : un document refusé n'a pas de rapport à montrer (celui d'une ancienne version tromperait). */}
-      {doc.indexReport && !isInProgress(doc) && doc.status !== "rejected" && <IndexReportPanel doc={doc} />}
+      {doc.indexReport && !waiting && doc.status !== "rejected" && <IndexReportPanel doc={doc} />}
       {/* 5.5d : les passages à vérifier AVANT les chunks : c'est par là que le relecteur doit commencer. */}
-      {doc.review && !isInProgress(doc) && doc.status !== "rejected" && <ReviewPanel review={doc.review} />}
-      {isInProgress(doc) ? (
+      {doc.review && !waiting && doc.status !== "rejected" && <ReviewPanel review={doc.review} />}
+      {waiting ? (
         <>
-          <p className={styles.muted}>Indexation en cours… les chunks s'afficheront dès qu'elle sera finie.</p>
+          <IndexingNotice doc={doc} />
           <Skeleton label="Indexation en cours…" rows={8} />
         </>
       ) : doc.status === "rejected" && doc.rejection ? (
@@ -276,6 +291,14 @@ function CostRow({ icon: Icon, name, detail, cost, total }: CostRowProps) {
 function PublishBar({ doc }: { doc: KnowledgeDocument }) {
   const publish = usePublishDocument();
   const flagged = doc.review?.flags.length ?? 0; // 5.5d : le bouton rappelle ce qu'il faut avoir vérifié
+  // On vient de publier : la barre reste là et dit la suite, au lieu de disparaître sans un mot.
+  if (doc.publication === "published" && isInProgress(doc)) {
+    return (
+      <div className={styles.publishBar}>
+        <IndexingNotice doc={doc} />
+      </div>
+    );
+  }
   if (!doc.canPublish && !publish.error) return null; // rien à publier : pas de barre. La raison est écrite en haut de la page.
   return (
     <div className={styles.publishBar}>

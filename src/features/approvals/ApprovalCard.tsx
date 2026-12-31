@@ -2,6 +2,7 @@ import { useForm, useStore } from "@tanstack/react-form";
 import { useState } from "react";
 import { ErrorPanel } from "../../components/ErrorPanel";
 import { FieldError } from "../../components/FieldError";
+import { PersonEmail } from "../../components/PersonEmail";
 import { decisionSchema, type DecisionAction, type DecisionInput } from "./decision-schema";
 import { formatCents, LEVEL_LABEL, STATUS_LABEL } from "./format";
 import type { Approval } from "./types";
@@ -124,13 +125,13 @@ export function ApprovalCard({ approval, leavesOnDecision = false }: ApprovalCar
         {formatCents(approval.amountHtCents)} HT + {formatCents(approval.vatCents)} TVA · {approval.rule} : {approval.explanation}
       </p>
       <p className={styles.muted}>
-        Demandé par {approval.requestedBy} le {dateTime.format(new Date(approval.requestedAt))} · à valider par :{" "}
+        Demandé par <PersonEmail email={approval.requestedByEmail} /> le {dateTime.format(new Date(approval.requestedAt))} · à valider par :{" "}
         <b>{LEVEL_LABEL[approval.requiredLevel]}</b>
       </p>
 
       {approval.status !== "pending" && (
         <p className={styles.decision}>
-          {STATUS_LABEL[approval.status]} par {approval.decidedBy}
+          {STATUS_LABEL[approval.status]} par <PersonEmail email={approval.decidedByEmail} />
           {approval.decidedAt && ` le ${dateTime.format(new Date(approval.decidedAt))}`}
           {approval.decisionNote && ` : « ${approval.decisionNote} »`}
         </p>

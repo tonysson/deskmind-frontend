@@ -3,6 +3,7 @@ import { FileText, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ErrorPanel } from "../../components/ErrorPanel";
 import { Pager } from "../../components/Pager";
+import { PersonEmail } from "../../components/PersonEmail";
 import { Skeleton } from "../../components/Skeleton";
 import { formatDateTime } from "../../lib/format-date";
 import { useDebouncedValue } from "../../lib/use-debounced-value";
@@ -40,13 +41,22 @@ function DocumentRow({ doc }: { doc: KnowledgeDocument }) {
       <td className={`${styles.number} ${doc.chunkCount === null ? styles.noChunks : ""}`}>{doc.chunkCount ?? "–"}</td>
       <td>
         <PublicationBadge publication={doc.publication} />
-        {doc.publishedBy && <span className={styles.by}>par {doc.publishedBy}</span>}
+        {doc.publishedBy && (
+          <span className={styles.by}>
+            par <PersonEmail email={doc.publishedByEmail} />
+          </span>
+        )}
         {/* 5.5d : visible dès la liste, pour que le relecteur sache où regarder avant d'ouvrir le document. */}
         {doc.review && doc.review.flags.length > 0 && <span className={styles.reviewCount}>{doc.review.flags.length} à vérifier</span>}
       </td>
       <td className={styles.updated}>
         <span className={styles.date}>{formatDateTime(doc.updatedAt)}</span>
-        <span className={styles.by}>{doc.uploadedBy}</span>
+        {/* Un document du dépôt Git n'a pas été importé par une personne : la pastille « Dépôt Git » le dit déjà. */}
+        {doc.origin === "upload" && (
+          <span className={styles.by}>
+            <PersonEmail email={doc.uploadedByEmail} />
+          </span>
+        )}
       </td>
       <td className={styles.actionsCell}>
         <DocumentActions doc={doc} />
@@ -72,7 +82,7 @@ function SearchBox({ value }: { value: string }) {
     <label className={styles.search}>
       <Search size={18} aria-hidden="true" />
       <span className="visually-hidden">Rechercher un document</span>
-      <input type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="Rechercher un document…" maxLength={100} />
+      <input type="search" autoComplete="off" value={text} onChange={(e) => setText(e.target.value)} placeholder="Rechercher un document…" maxLength={100} />
     </label>
   );
 }

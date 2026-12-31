@@ -20,8 +20,10 @@ export interface Approval {
   requiredLevel: ApprovalLevel;
   status: ApprovalStatus;
   requestedBy: string;
+  requestedByEmail: string | null; // null = la personne n'a plus accès
   requestedAt: string;
   decidedBy: string | null;
+  decidedByEmail: string | null;
   decidedAt: string | null;
   decisionNote: string | null;
   canDecide: boolean; // calculé par le SERVEUR pour l'utilisateur du jeton : sert à l'affichage seulement

@@ -71,8 +71,10 @@ export interface KnowledgeDocument {
   error: string | null; // message pour l'admin quand status = failed (ou rejected : la raison du refus)
   chunkCount: number | null;
   uploadedBy: string;
+  uploadedByEmail: string | null; // null = la personne n'a plus accès, ou document du dépôt Git
   origin: DocumentOrigin;
   publishedBy: string | null;
+  publishedByEmail: string | null;
   publishedAt: string | null;
   updatedAt: string;
   indexedAt: string | null;
